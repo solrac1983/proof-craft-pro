@@ -312,10 +312,28 @@ export const Pagination = Extension.create<PaginationOptions>({
             widgets.push(makeBreakWidget(pos, calcBreakMetrics(usedHeight)))
           } catch { /* skip */ }
           usedHeight = blockHeight
+          // If the block itself is taller than a full page, emit additional
+          // breaks anchored at the same DOM position so the visual sheet
+          // count matches the real vertical footprint.
+          while (usedHeight > contentHeightPx) {
+            try {
+              const pos = view.posAtDOM(block, 0)
+              widgets.push(makeBreakWidget(pos, calcBreakMetrics(contentHeightPx)))
+            } catch { /* skip */ }
+            usedHeight -= contentHeightPx
+          }
           continue
         }
 
         usedHeight += blockHeight
+        // Same safeguard for the very first block on a page.
+        while (usedHeight > contentHeightPx) {
+          try {
+            const pos = view.posAtDOM(block, 0)
+            widgets.push(makeBreakWidget(pos, calcBreakMetrics(contentHeightPx)))
+          } catch { /* skip */ }
+          usedHeight -= contentHeightPx
+        }
       }
 
       // ── Trailing spacer: fill the remainder of the last page so it is exactly A4 ──

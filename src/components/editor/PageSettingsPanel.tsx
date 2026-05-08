@@ -46,7 +46,11 @@ const MARGIN_PRESETS: Record<string, { label: string; values: Pick<PageSettings,
   larga: { label: "Larga", values: { marginTopMm: 25, marginBottomMm: 25, marginLeftMm: 50, marginRightMm: 50 } },
 };
 
-const mmToPx = (mm: number) => Math.round(mm * 3.7795);
+// Match the conversion used by PaginationExtension/pageSizing so paddings,
+// page heights and trailing spacers stay perfectly in sync (avoids sub-pixel
+// drift that would re-trigger pagination on every margin change).
+const CM_TO_PX = 37.7952755906;
+const mmToPx = (mm: number) => Math.round((mm / 10) * CM_TO_PX);
 
 export function getPageSettingsKey(scopeId?: string | null) {
   return `page-settings:${scopeId || "global"}`;
@@ -94,30 +98,48 @@ async function savePageSettingsToDB(scopeId: string | null | undefined, settings
 }
 
 export function applyPageSettings(s: PageSettings) {
-  const page = document.querySelector(".exam-page") as HTMLElement | null;
-  if (!page) return;
-  const shell = page.querySelector(".editor-page-shell") as HTMLElement | null;
-  const editor = page.querySelector(".tiptap, .ProseMirror") as HTMLElement | null;
   const dim = PAPER_DIMENSIONS[s.paper];
   const w = s.orientation === "portrait" ? dim.w : dim.h;
   const h = s.orientation === "portrait" ? dim.h : dim.w;
-  const targets = [page, shell, editor].filter(Boolean) as HTMLElement[];
+
+  const padTop = `${mmToPx(s.marginTopMm)}px`;
+  const padBottom = `${mmToPx(s.marginBottomMm)}px`;
+  const padLeft = `${mmToPx(s.marginLeftMm)}px`;
+  const padRight = `${mmToPx(s.marginRightMm)}px`;
+  const gap = `${s.pageGapPx}px`;
+
+  // Apply to ALL pages/shells/editors (multi-page previews, split views, etc.)
+  const targets = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      ".exam-page, .editor-page-shell, .tiptap, .ProseMirror",
+    ),
+  );
+  if (targets.length === 0) return;
+
   targets.forEach((target) => {
     target.style.setProperty("--page-w", w);
     target.style.setProperty("--page-h", h);
-    target.style.setProperty("--page-gap", `${s.pageGapPx}px`);
-    target.style.setProperty("--page-pad-top", `${mmToPx(s.marginTopMm)}px`);
-    target.style.setProperty("--page-pad-bottom", `${mmToPx(s.marginBottomMm)}px`);
-    target.style.setProperty("--page-pad-left", `${mmToPx(s.marginLeftMm)}px`);
-    target.style.setProperty("--page-pad-right", `${mmToPx(s.marginRightMm)}px`);
+    target.style.setProperty("--page-gap", gap);
+    target.style.setProperty("--page-pad-top", padTop);
+    target.style.setProperty("--page-pad-bottom", padBottom);
+    target.style.setProperty("--page-pad-left", padLeft);
+    target.style.setProperty("--page-pad-right", padRight);
   });
-  page.style.width = w;
-  page.style.minHeight = h;
-  if (shell) shell.style.width = w;
-  if (editor) {
+
+  // Width is fixed (A4 portrait/landscape). Do NOT set inline minHeight on
+  // the editor — usePageBreaks computes the true multi-page minHeight and
+  // overriding it here would collapse multi-page documents to a single page.
+  document.querySelectorAll<HTMLElement>(".exam-page").forEach((page) => {
+    page.style.width = w;
+    page.style.minHeight = h;
+  });
+  document.querySelectorAll<HTMLElement>(".editor-page-shell").forEach((shell) => {
+    shell.style.width = w;
+  });
+  document.querySelectorAll<HTMLElement>(".tiptap, .ProseMirror").forEach((editor) => {
     editor.style.width = w;
-    editor.style.minHeight = h;
-  }
+  });
+
   window.dispatchEvent(new CustomEvent("editor-margins-change", {
     detail: {
       top: mmToPx(s.marginTopMm),

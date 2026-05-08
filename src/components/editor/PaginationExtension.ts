@@ -48,7 +48,11 @@ export function measurePageHeightPx(cssLength: string): number {
   probe.style.top = '0'
   probe.style.height = trimmed
   document.body.appendChild(probe)
-  const measured = probe.offsetHeight
+  // Use getBoundingClientRect for sub-pixel accuracy. offsetHeight rounds to
+  // integers and accumulates drift across pages (page 2+ then visibly differs
+  // in height from page 1 because the painted gradient uses the exact mm value
+  // while the widget uses the rounded px value).
+  const measured = probe.getBoundingClientRect().height
   document.body.removeChild(probe)
   // Cache every result (including 0) so repeated keystrokes never re-probe.
   pageHeightCache.set(trimmed, measured)

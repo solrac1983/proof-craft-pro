@@ -302,10 +302,24 @@ export const Pagination = Extension.create<PaginationOptions>({
               widgets.push(makeBreakWidget(pos, calcBreakMetrics(usedHeight)))
             } catch { /* skip */ }
             usedHeight = blockHeight
+            // Block taller than full page — emit additional breaks at same pos.
+            while (usedHeight > contentHeightPx) {
+              try {
+                const pos = view.posAtDOM(block, 0)
+                widgets.push(makeBreakWidget(pos, calcBreakMetrics(contentHeightPx)))
+              } catch { /* skip */ }
+              usedHeight -= contentHeightPx
+            }
             continue
           }
 
-          usedHeight += blockHeight
+          // Natural cross-page flow: the block straddles the boundary.
+          // Account for the height spilled onto the next page so the
+          // following blocks don't accumulate negative remaining space.
+          const style = window.getComputedStyle(block)
+          const fontSize = parseFloat(style.fontSize || '16') || 16
+          const lh = parseFloat(style.lineHeight || '') || fontSize * 1.5
+          usedHeight = Math.max(0, linesAfterBreak * lh)
           continue
         }
 

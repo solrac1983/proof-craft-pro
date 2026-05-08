@@ -180,9 +180,13 @@ export const Pagination = Extension.create<PaginationOptions>({
         }
       }
 
+      // Bucket metrics to 8px to avoid re-keying (and remounting) the page-break
+      // widget on every keystroke when usedHeight drifts by a sub-line amount.
+      // Sub-pixel oscillations were what caused page 2 to visibly flicker.
+      const BUCKET = 8
       const metricsKey = (metrics: ReturnType<typeof calcBreakMetrics>) =>
         [metrics.totalHeight, metrics.fillHeight, metrics.gapHeight, metrics.nextTopHeight]
-          .map((value) => Math.round(value))
+          .map((value) => Math.round(value / BUCKET) * BUCKET)
           .join('-')
 
       const makeBreakWidget = (pos: number, metrics: ReturnType<typeof calcBreakMetrics>) =>

@@ -347,7 +347,7 @@ export const Pagination = Extension.create<PaginationOptions>({
                   el.style.userSelect = 'none'
                   return el
                 },
-                { side: 1, key: `page-trailing-spacer-${Math.round(remaining)}` },
+                { side: 1, key: `page-trailing-spacer-${Math.round(remaining / BUCKET) * BUCKET}` },
               ),
             )
           } catch { /* skip */ }

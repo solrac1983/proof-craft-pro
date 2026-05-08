@@ -46,7 +46,11 @@ const MARGIN_PRESETS: Record<string, { label: string; values: Pick<PageSettings,
   larga: { label: "Larga", values: { marginTopMm: 25, marginBottomMm: 25, marginLeftMm: 50, marginRightMm: 50 } },
 };
 
-const mmToPx = (mm: number) => Math.round(mm * 3.7795);
+// Match the conversion used by PaginationExtension/pageSizing so paddings,
+// page heights and trailing spacers stay perfectly in sync (avoids sub-pixel
+// drift that would re-trigger pagination on every margin change).
+const CM_TO_PX = 37.7952755906;
+const mmToPx = (mm: number) => Math.round((mm / 10) * CM_TO_PX);
 
 export function getPageSettingsKey(scopeId?: string | null) {
   return `page-settings:${scopeId || "global"}`;

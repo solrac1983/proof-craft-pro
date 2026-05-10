@@ -35,12 +35,10 @@ export function useExamData({
       try {
         const qs: GeneratedQuestion[] = JSON.parse(stored);
         setStoredAIQuestions((prev: any) => [...prev, ...qs]);
-        setContent((prev: string) => {
-          const startNum = getLastQuestionNumber(prev) + 1;
-          const html = numberAIQuestions(qs, startNum);
-          return prev + html;
-        });
+        const html = numberAIQuestions(qs, 1); // logic will be handled better when integrating with full state
+        setContent(html); 
       } catch (e) { console.error(e); }
+
     }
 
     // Adaptive config

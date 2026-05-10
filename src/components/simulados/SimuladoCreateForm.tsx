@@ -122,12 +122,19 @@ export default function SimuladoCreateForm({ teachers, classGroups, dbSubjects, 
   };
 
   return (
-    <Card className="border-primary/30 shadow-md">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center gap-2">
-          <ClipboardList className="h-5 w-5 text-primary" /> Criar Simulado
-        </CardTitle>
-        <CardDescription>Defina as disciplinas, a sequência e o número de questões.</CardDescription>
+    <Card className="border-primary/20 shadow-xl overflow-hidden rounded-2xl">
+      <CardHeader className="pb-4 bg-primary/5">
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="text-xl font-bold font-display tracking-tight flex items-center gap-2">
+              <ClipboardList className="h-5 w-5 text-primary" /> Novo Simulado
+            </CardTitle>
+            <CardDescription className="text-xs font-medium">Configure a estrutura multidisciplinar e prazos.</CardDescription>
+          </div>
+          <Button variant="ghost" size="icon" onClick={onCancel} className="rounded-full">
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

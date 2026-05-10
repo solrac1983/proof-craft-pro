@@ -22,13 +22,13 @@ export default function TemplatesPage() {
         <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
         
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-              <BookOpen className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
+              <BookOpen className="h-3 w-3" />
               Recursos de Design
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight">Modelos</h1>
+            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Modelos</h1>
             <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
               Gerencie cabeçalhos de provas e modelos de documentos para padronização.
             </p>
@@ -48,11 +48,11 @@ export default function TemplatesPage() {
       <Tabs defaultValue="cabecalhos" className="w-full">
         <TabsList className="mb-4 flex-wrap h-auto gap-1">
           <TabsTrigger value="cabecalhos" className="gap-1.5">
-            <ImageIcon className="h-3.5 w-3.5" />
+            <ImageIcon className="h-3 w-3" />
             Cabeçalhos
           </TabsTrigger>
           <TabsTrigger value="documentos" className="gap-1.5">
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-3 w-3" />
             Modelos de Prova
           </TabsTrigger>
         </TabsList>

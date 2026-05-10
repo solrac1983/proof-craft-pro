@@ -295,13 +295,13 @@ export default function QuestionBankPage() {
         <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
         
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-              <Database className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
+              <Database className="h-3 w-3" />
               Acervo de Conteúdo
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight">Banco de Questões</h1>
+            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Banco de Questões</h1>
             <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
               Gerencie, pesquise e reutilize questões — {filtered.length} questão(ões) encontrada(s).
             </p>
@@ -473,10 +473,10 @@ export default function QuestionBankPage() {
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(q)}>
-                    <Pencil className="h-3.5 w-3.5" />
+                    <Pencil className="h-3 w-3" />
                   </Button>
                   <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-destructive" onClick={() => confirmDelete(q.id)}>
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3 w-3" />
                   </Button>
                 </div>
               </div>
@@ -597,10 +597,10 @@ export default function QuestionBankPage() {
                 </span>
                 <div className="flex gap-1">
                   <Button variant="outline" size="sm" className="gap-1" onClick={() => { setViewingQuestion(null); openEdit(viewingQuestion); }}>
-                    <Pencil className="h-3.5 w-3.5" /> Editar
+                    <Pencil className="h-3 w-3" /> Editar
                   </Button>
                   <Button variant="outline" size="sm" className="gap-1 text-destructive hover:text-destructive" onClick={() => { setViewingQuestion(null); confirmDelete(viewingQuestion.id); }}>
-                    <Trash2 className="h-3.5 w-3.5" /> Excluir
+                    <Trash2 className="h-3 w-3" /> Excluir
                   </Button>
                 </div>
               </div>

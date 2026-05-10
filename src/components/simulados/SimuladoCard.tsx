@@ -186,53 +186,71 @@ export default function SimuladoCard({
                   <th className="px-3 py-2 text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border/40">
                 {ranged.map((s, i) => (
-                  <tr key={s.id} className="border-b last:border-b-0 border-border hover:bg-muted/20 transition-colors">
-                    <td className="px-5 py-2.5 font-semibold text-muted-foreground">{i + 1}</td>
-                    <td className="px-3 py-2.5 font-medium">{s.subject_name}</td>
-                    <td className="px-3 py-2.5">
-                      <Badge variant="outline" className="text-xs font-normal">
+                  <tr key={s.id} className="group hover:bg-muted/30 transition-colors">
+                    <td className="px-5 py-3 font-bold text-muted-foreground/60 text-xs">{String(i + 1).padStart(2, '0')}</td>
+                    <td className="px-3 py-3 font-semibold text-foreground/90">{s.subject_name}</td>
+                    <td className="px-3 py-3">
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/50">
                         {s.type === "discursiva" ? "Discursiva" : `${s.rangeLabel} (${s.question_count})`}
-                      </Badge>
+                      </span>
                     </td>
-                    <td className="px-3 py-2.5 text-muted-foreground">{s.teacher_name || "—"}</td>
-                    <td className="px-3 py-2.5">
-                      <Badge className={`${subjectStatusColors[s.status]} text-xs`}>
+                    <td className="px-3 py-3 text-muted-foreground font-medium text-xs">{s.teacher_name || "—"}</td>
+                    <td className="px-3 py-3">
+                      <Badge variant="secondary" className={cn("text-[10px] font-bold px-2 py-0 h-5", subjectStatusColors[s.status])}>
                         {subjectStatusLabels[s.status]}
                       </Badge>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex items-center justify-end gap-1">
+                    <td className="px-3 py-3">
+                      <div className="flex items-center justify-end gap-1.5">
                         {isProfessor && ["pending", "in_progress", "revision_requested"].includes(s.status) && (
-                          <Button variant="outline" size="sm" className="gap-1 text-xs h-7" onClick={() => onProfessorEdit(s)}>
+                          <Button 
+                            variant="default" 
+                            size="sm" 
+                            className="gap-1.5 text-[11px] font-bold h-7 rounded-lg shadow-sm" 
+                            onClick={(e) => { e.stopPropagation(); onProfessorEdit(s); }}
+                          >
                             <FileEdit className="h-3 w-3" /> Elaborar
                           </Button>
                         )}
                         {isProfessor && s.status === "revision_requested" && s.revision_notes && (
-                          <span className="text-xs text-destructive max-w-[150px] truncate" title={s.revision_notes}>⚠ {s.revision_notes}</span>
+                          <span className="text-[10px] font-bold text-destructive bg-destructive/10 px-2 py-0.5 rounded-md max-w-[120px] truncate" title={s.revision_notes}>⚠ Nota</span>
                         )}
                         {isCoordinator && (
-                          <div className="flex items-center gap-1">
-                            {/* Edit/View content */}
-                            <Button variant="outline" size="sm" className="gap-1 text-xs h-7" onClick={() => onRevision(s)} title="Editar / Visualizar">
-                              <Eye className="h-3 w-3" /> Revisar
-                            </Button>
-                            {/* Approve */}
-                            {s.status !== "approved" && (
-                              <Button size="sm" className="gap-1 text-xs h-7 bg-green-600 hover:bg-green-700" onClick={() => onApprove(s.id)} title="Aprovar disciplina">
-                                <CheckCircle2 className="h-3 w-3" /> Aprovar
-                              </Button>
-                            )}
+                          <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                             {/* Return for revision */}
                             {["submitted", "approved"].includes(s.status) && (
-                              <Button variant="outline" size="sm" className="gap-1 text-xs h-7 text-amber-600 border-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/20" onClick={() => onRevision(s)} title="Devolver para ajustes">
-                                <RotateCcw className="h-3 w-3" /> Devolver
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="h-7 w-7 p-0 rounded-lg text-amber-600 border-amber-200 hover:bg-amber-50 hover:border-amber-400 transition-all" 
+                                onClick={() => onRevision(s)} 
+                                title="Devolver para ajustes"
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" />
                               </Button>
                             )}
-                            {/* Approved badge */}
-                            {s.status === "approved" && (
-                              <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 text-xs">✓ Aprovada</Badge>
+                            
+                            {/* Edit/View content */}
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="gap-1.5 text-[11px] font-bold h-7 rounded-lg border-border hover:border-primary/50 hover:text-primary transition-all" 
+                              onClick={() => onRevision(s)}
+                            >
+                              <Eye className="h-3.5 w-3.5" /> Revisar
+                            </Button>
+
+                            {/* Approve */}
+                            {s.status !== "approved" && (
+                              <Button 
+                                size="sm" 
+                                className="gap-1.5 text-[11px] font-bold h-7 rounded-lg bg-emerald-600 hover:bg-emerald-700 shadow-sm" 
+                                onClick={() => onApprove(s.id)}
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5" /> Aprovar
+                              </Button>
                             )}
                           </div>
                         )}

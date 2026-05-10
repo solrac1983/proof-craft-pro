@@ -27,6 +27,7 @@ import BatchDiagnosticExportDialog from "@/components/student/BatchDiagnosticExp
 import BNCCAreasAnalysis from "@/components/performance/BNCCAreasAnalysis";
 import CompetencyHeatmap from "@/components/performance/CompetencyHeatmap";
 import FeedbackPanel from "@/components/performance/FeedbackPanel";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function PerformanceDashboardPage() {
   const { profile } = useAuth();

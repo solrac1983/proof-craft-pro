@@ -53,6 +53,7 @@ import {
 import type { GeneratedQuestion } from "@/pages/AIQuestionGeneratorPage";
 import { supabase } from "@/integrations/supabase/client";
 import { showInvokeError, showInvokeSuccess } from "@/lib/invokeFunction";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 const difficultyLabels: Record<string, string> = {
   facil: "Fácil",

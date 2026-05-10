@@ -325,10 +325,13 @@ export default function SimuladosPage() {
         </div>
       </div>
 
-      {/* Results count */}
-      <p className="text-xs text-muted-foreground">
-        {results.length} simulado{results.length !== 1 ? "s" : ""} encontrado{results.length !== 1 ? "s" : ""}
-      </p>
+      {/* Results count & Sparkle icon for feedback */}
+      <div className="flex items-center justify-between px-1">
+        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+          <Sparkles className="h-3 w-3 text-primary/60" />
+          {results.length} simulado{results.length !== 1 ? "s" : ""} encontrado{results.length !== 1 ? "s" : ""}
+        </p>
+      </div>
 
       {showNew && isCoordinator && (
         <SimuladoCreateForm

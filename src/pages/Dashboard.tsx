@@ -8,7 +8,7 @@ import {
   MessageCircle, BookOpen, Users, BarChart3, Library,
   ArrowRight, TrendingUp, Calendar, User, Zap, Target,
   GraduationCap, CheckCircle2, FileText, Award,
-  PenTool, Layers, Edit3,
+  PenTool, Layers, Edit3, LayoutGrid,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { DashboardSkeleton } from "@/components/DashboardSkeleton";
@@ -225,33 +225,41 @@ export default function Dashboard() {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Hero Header */}
-      <div className="rounded-2xl bg-gradient-to-br from-primary/10 via-primary/[0.04] to-transparent border border-border/60 p-5 md:p-7 shadow-[var(--shadow-elegant)]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight font-display">
+      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-5 text-primary-foreground shadow-lg shadow-primary/20">
+        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
+        
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 text-center md:text-left">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
+              <LayoutGrid className="h-3 w-3" />
+              Painel de Resumo
+            </div>
+            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight leading-tight">
               {greeting}, {firstName} 👋
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
+            <div className="text-primary-foreground/80 max-w-md text-xs font-medium mx-auto md:mx-0">
               {isProfessor ? (
-                <>
-                  Você tem{" "}
-                  <span className="font-semibold text-foreground">{pending} avaliação(ões) para elaborar</span>
+                <p>
+                  Você tem <span className="text-white font-bold">{pending} avaliação(ões)</span> para elaborar
                   {overdue > 0 && (
-                    <> e <span className="font-semibold text-destructive">{overdue} com prazo expirado</span></>
+                    <> e <span className="text-white font-bold"> {overdue} com prazo expirado</span></>
                   )}
                   .
-                </>
+                </p>
               ) : (
-                <>
-                  Aqui está o resumo das suas atividades. Você tem{" "}
-                  <span className="font-semibold text-foreground">{pending} avaliação(ões) pendente(s)</span>
+                <p>
+                  Você tem <span className="text-white font-bold">{pending} avaliação(ões)</span> pendente(s)
                   {overdue > 0 && (
-                    <> e <span className="font-semibold text-destructive">{overdue} atrasada(s)</span></>
+                    <> e <span className="text-white font-bold"> {overdue} atrasada(s)</span></>
                   )}
                   .
-                </>
+                </p>
               )}
-            </p>
+            </div>
+          </div>
+        </div>
+      </div>
             {/* Professor subjects badges */}
             {isProfessor && professorData?.subjects && professorData.subjects.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-2.5">

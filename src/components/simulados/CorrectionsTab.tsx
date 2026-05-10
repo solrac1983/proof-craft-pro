@@ -14,7 +14,7 @@ import { toast } from "@/hooks/use-toast";
 import { 
   Loader2, UserPlus, Trophy, CheckCircle2, XCircle, Trash2, Camera, Upload, 
   Users, Weight, ChartBar, Info, Star, Search, PieChart, TrendingUp,
-  ArrowRight, Plus
+  ArrowRight, Plus, Download
 } from "lucide-react";
 import BatchCorrectionDialog from "./BatchCorrectionDialog";
 import { Separator } from "@/components/ui/separator";

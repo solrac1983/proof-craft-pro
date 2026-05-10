@@ -132,6 +132,7 @@ export function applyPageSettings(s: PageSettings) {
   document.querySelectorAll<HTMLElement>(".exam-page").forEach((page) => {
     page.style.width = w;
     page.style.minHeight = h;
+    page.style.height = 'auto';
   });
   document.querySelectorAll<HTMLElement>(".editor-page-shell").forEach((shell) => {
     shell.style.width = w;

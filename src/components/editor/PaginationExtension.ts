@@ -152,7 +152,7 @@ export const Pagination = Extension.create<PaginationOptions>({
       const reservedBottom = parseFloat(cs.getPropertyValue('--page-reserved-bottom') || '0') || 0
       const contentHeightPx = Math.max(
         80,
-        pageHeightPx - reservedTop - reservedBottom,
+        pageHeightPx - padTop - padBottom - reservedTop - reservedBottom,
       )
 
       const widgets: Decoration[] = []
@@ -173,8 +173,8 @@ export const Pagination = Extension.create<PaginationOptions>({
        */
       const calcBreakMetrics = (used: number) => {
         const remaining = Math.max(0, contentHeightPx - used)
-        const fillHeight = remaining + reservedBottom
-        const nextTopHeight = reservedTop
+        const fillHeight = remaining + padBottom + reservedBottom
+        const nextTopHeight = padTop + reservedTop
         return {
           fillHeight,
           gapHeight: pageGap,
@@ -378,7 +378,7 @@ export const Pagination = Extension.create<PaginationOptions>({
                 () => {
                   const el = document.createElement('div')
                   el.className = 'page-trailing-spacer'
-                  el.style.height = `${remaining + reservedBottom}px`
+                  el.style.height = `${remaining + padBottom + reservedBottom}px`
                   el.style.pointerEvents = 'none'
                   el.style.userSelect = 'none'
                   return el

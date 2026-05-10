@@ -490,8 +490,10 @@
 }
 
 /* ─── Body typography — uses shared editor tokens ─── */
-.exam-page .tiptap p {
-  margin: 0 0 0.35em 0;
+.exam-page .tiptap p,
+.exam-page .ProseMirror p {
+  margin-top: 0;
+  margin-bottom: 0.35em;
   line-height: var(--editor-line-height);
   letter-spacing: var(--editor-tracking);
 }

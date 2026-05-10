@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   BookOpen, Image as ImageIcon, FileText, FileEdit,
 } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function TemplatesPage() {
   const navigate = useNavigate();

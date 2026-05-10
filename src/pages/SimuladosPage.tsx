@@ -235,19 +235,20 @@ export default function SimuladosPage() {
         ))}
       </div>
 
-      {/* Toolbar */}
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
-          {/* Search */}
-          <div className="relative w-full md:w-[320px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Buscar título, disciplina..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 bg-card border-border/60 focus:border-primary/50 transition-all rounded-lg"
-            />
-          </div>
+      {/* Toolbar - Standardized with DemandsPage style */}
+      <div className="surface-elevated p-5 space-y-5 border-none shadow-md">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3 flex-1">
+            {/* Search */}
+            <div className="relative w-full md:w-80">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar título, disciplina..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10 h-11 bg-secondary/50 border-none focus-visible:ring-primary/20 rounded-xl font-medium"
+              />
+            </div>
 
           <div className="flex items-center gap-2 w-full md:w-auto">
             {/* Sort */}

@@ -341,14 +341,19 @@ export default function SimuladosPage() {
       )}
 
       {results.length === 0 && !showNew && (
-        <Card className="py-16 flex flex-col items-center justify-center text-center">
-          <BookOpen className="h-12 w-12 text-muted-foreground/40 mb-3" />
-          <p className="text-muted-foreground">
-            {isProfessor ? "Nenhum simulado atribuído a você." : "Nenhum simulado encontrado."}
+        <Card className="py-20 flex flex-col items-center justify-center text-center bg-muted/5 border-dashed border-2">
+          <div className="p-5 rounded-full bg-muted/20 mb-4 animate-in fade-in zoom-in duration-500">
+            <BookOpen className="h-12 w-12 text-muted-foreground/30" />
+          </div>
+          <h3 className="text-lg font-bold text-foreground/80 tracking-tight">Nenhum simulado por aqui</h3>
+          <p className="text-sm text-muted-foreground max-w-[280px] mt-1 mx-auto">
+            {isProfessor 
+              ? "Não encontramos nenhum simulado atribuído ao seu perfil no momento." 
+              : "Comece criando seu primeiro simulado multidisciplinar para as turmas."}
           </p>
           {isCoordinator && simulados.length === 0 && (
-            <Button variant="outline" className="mt-4 gap-2" onClick={() => setShowNew(true)}>
-              <Plus className="h-4 w-4" /> Criar primeiro simulado
+            <Button variant="default" className="mt-6 gap-2 font-bold rounded-xl shadow-md px-6 h-11 transition-all hover:scale-105 active:scale-95" onClick={() => setShowNew(true)}>
+              <Plus className="h-5 w-5" /> Criar Simulado
             </Button>
           )}
         </Card>

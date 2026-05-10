@@ -215,17 +215,22 @@ export default function SimuladosPage() {
   /* ---- Render list ---- */
   const renderSimuladosList = () => (
     <div className="space-y-4">
-      {/* Quick stats */}
+      {/* Quick stats with modern cards - Same as DemandsPage */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Total", count: simulados.length, color: "text-blue-600" },
-          { label: "Rascunhos", count: draftCount, color: "text-muted-foreground" },
-          { label: "Em andamento", count: inProgressCount, color: "text-amber-600" },
-          { label: "Finalizados", count: completeCount, color: "text-emerald-600" },
+          { label: "Total", value: simulados.length, icon: ClipboardList, light: "bg-blue-500/10", text: "text-blue-600" },
+          { label: "Rascunhos", value: draftCount, icon: FileText, light: "bg-muted/50", text: "text-muted-foreground" },
+          { label: "Em andamento", value: inProgressCount, icon: Clock, light: "bg-amber-500/10", text: "text-amber-600" },
+          { label: "Finalizados", value: completeCount, icon: Trophy, light: "bg-emerald-500/10", text: "text-emerald-600" },
         ].map((stat, i) => (
-          <div key={i} className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4">
-            <span className="text-2xl font-bold font-display tracking-tight">{stat.count}</span>
-            <span className="text-xs text-muted-foreground font-medium">{stat.label}</span>
+          <div key={i} className="surface-elevated p-4 flex items-center gap-4 animate-fade-in border-none shadow-sm" style={{ animationDelay: `${i * 100}ms` }}>
+            <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center shrink-0", stat.light)}>
+              <stat.icon className={cn("h-6 w-6", stat.text)} />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-tight">{stat.label}</p>
+              <h4 className="text-2xl font-black text-foreground">{stat.value}</h4>
+            </div>
           </div>
         ))}
       </div>

@@ -478,6 +478,15 @@
   word-wrap: break-word;
   word-break: break-word;
   white-space: normal;
+  /* Apply margins to each block since container padding is 0 */
+  padding-left: var(--page-pad-left);
+  padding-right: var(--page-pad-right);
+}
+
+/* Ensure the first element on a page respects the top margin */
+.exam-page .tiptap > *:first-child,
+.exam-page .ProseMirror > *:first-child {
+  margin-top: var(--page-pad-top);
 }
 
 /* ─── Body typography — uses shared editor tokens ─── */

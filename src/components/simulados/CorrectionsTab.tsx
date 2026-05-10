@@ -477,23 +477,62 @@ export default function CorrectionsTab({ simulados }: Props) {
         <>
           {/* Stats */}
           {results.length > 0 && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Card className="p-4 text-center">
-                <p className="text-xs text-muted-foreground">Alunos</p>
-                <p className="text-2xl font-bold text-foreground">{results.length}</p>
-              </Card>
-              <Card className="p-4 text-center">
-                <p className="text-xs text-muted-foreground">Média</p>
-                <p className="text-2xl font-bold text-primary">{avgScore}%</p>
-              </Card>
-              <Card className="p-4 text-center">
-                <p className="text-xs text-muted-foreground">Maior Nota</p>
-                <p className="text-2xl font-bold text-green-600">{maxScore}%</p>
-              </Card>
-              <Card className="p-4 text-center">
-                <p className="text-xs text-muted-foreground">Menor Nota</p>
-                <p className="text-2xl font-bold text-red-600">{minScore}%</p>
-              </Card>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                { 
+                  label: "Participação", 
+                  value: `${participationRate}%`, 
+                  sub: `${results.length} de ${students.length} alunos`,
+                  icon: Users,
+                  color: "text-blue-600",
+                  progress: participationRate
+                },
+                { 
+                  label: "Média Geral", 
+                  value: `${avgScore}%`, 
+                  sub: "Média da turma",
+                  icon: TrendingUp,
+                  color: "text-primary",
+                  progress: avgScore
+                },
+                { 
+                  label: "Maior Nota", 
+                  value: `${maxScore}%`, 
+                  sub: "Melhor desempenho",
+                  icon: Trophy,
+                  color: "text-emerald-600",
+                  progress: maxScore
+                },
+                { 
+                  label: "Menor Nota", 
+                  value: `${minScore}%`, 
+                  sub: "Menor desempenho",
+                  icon: Info,
+                  color: "text-red-600",
+                  progress: minScore
+                },
+              ].map((stat, i) => (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.1 }}
+                  key={i}
+                >
+                  <Card className="p-4 flex flex-col h-full border-border/60 hover:shadow-md transition-shadow group">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{stat.label}</span>
+                      <div className={cn("p-1.5 rounded-lg bg-muted group-hover:bg-primary/10 transition-colors", stat.color)}>
+                        <stat.icon className="h-4 w-4" />
+                      </div>
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className={cn("text-2xl font-bold font-display", stat.color)}>{stat.value}</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground font-medium mt-1">{stat.sub}</p>
+                    <Progress value={stat.progress} className="h-1.5 mt-4" />
+                  </Card>
+                </motion.div>
+              ))}
             </div>
           )}
 

@@ -27,6 +27,7 @@ const TEMPLATE_LABELS: Record<string, string> = {
 
 const PAPER_SIZES = {
   a4: { label: "A4", w: "210mm", h: "297mm", dims: "210 × 297 mm" },
+  a3: { label: "A3", w: "297mm", h: "420mm", dims: "297 × 420 mm" },
   letter: { label: "Carta", w: "216mm", h: "279mm", dims: "216 × 279 mm" },
   legal: { label: "Ofício", w: "216mm", h: "356mm", dims: "216 × 356 mm" },
 } as const;
@@ -315,6 +316,16 @@ export function LayoutTab({ editor }: { editor: Editor }) {
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+      </RibbonGroup>
+      <RibbonDivider />
+
+      <RibbonGroup label="PÁGINA">
+        <RibbonStackedBtn
+          onClick={() => setPageSettingsOpen(true)}
+          icon={FileCog}
+          label="Configurar"
+          description="Abrir painel completo de configurações de página"
+        />
       </RibbonGroup>
       <RibbonDivider />
 

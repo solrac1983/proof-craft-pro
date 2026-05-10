@@ -18,7 +18,7 @@ import { toast } from "@/hooks/use-toast";
 import {
   Plus, BookOpen, ClipboardList, Trophy, Search,
   LayoutGrid, List, ArrowUpDown, ArrowUp, ArrowDown,
-  SlidersHorizontal, Clock, FileText,
+  SlidersHorizontal, Clock, FileText, Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DashboardSkeleton } from "@/components/DashboardSkeleton";

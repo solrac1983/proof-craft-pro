@@ -356,12 +356,12 @@ export default function SimuladosPage() {
       )}
 
       {results.length === 0 && !showNew && (
-        <Card className="py-20 flex flex-col items-center justify-center text-center bg-muted/5 border-dashed border-2">
-          <div className="p-5 rounded-full bg-muted/20 mb-4 animate-in fade-in zoom-in duration-500">
-            <BookOpen className="h-12 w-12 text-muted-foreground/30" />
+        <div className="surface-elevated flex flex-col items-center justify-center py-20 text-center border-none shadow-sm animate-in fade-in zoom-in duration-300">
+          <div className="h-20 w-20 rounded-full bg-secondary/50 flex items-center justify-center mb-6">
+            <ClipboardList className="h-10 w-10 text-muted-foreground/40" />
           </div>
-          <h3 className="text-lg font-bold text-foreground/80 tracking-tight">Nenhum simulado por aqui</h3>
-          <p className="text-sm text-muted-foreground max-w-[280px] mt-1 mx-auto">
+          <h3 className="text-xl font-bold text-foreground mb-2">Nenhum simulado por aqui</h3>
+          <p className="text-muted-foreground max-w-xs mx-auto mb-8 font-medium">
             {isProfessor 
               ? "Não encontramos nenhum simulado atribuído ao seu perfil no momento." 
               : "Comece criando seu primeiro simulado multidisciplinar para as turmas."}
@@ -371,7 +371,7 @@ export default function SimuladosPage() {
               <Plus className="h-5 w-5" /> Criar Simulado
             </Button>
           )}
-        </Card>
+        </div>
       )}
 
       {/* List view */}

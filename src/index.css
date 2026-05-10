@@ -316,15 +316,15 @@
 /* ── Page break widget — visual gap between paper sheets ── */
 .page-break-widget {
   display: block;
-  margin: 0 calc(-1 * var(--page-pad-left, 38px));
-  margin-right: calc(-1 * var(--page-pad-right, 38px));
+  margin: 0;
   pointer-events: none;
   user-select: none;
   position: relative;
   /* The height is set dynamically by PaginationExtension */
-  --page-break-fill: var(--page-pad-bottom, 38px);
-  --page-break-gap: var(--page-gap, 20px);
-  --page-break-next-top: var(--page-pad-top, 38px);
+  --page-break-fill: 38px;
+  --page-break-gap: 20px;
+  --page-break-next-top: 38px;
+  width: 100%;
   background:
     linear-gradient(
       to bottom,

@@ -196,13 +196,23 @@ export default function SuperAdminPage() {
   const paginatedUsers = filteredUsers.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground font-display flex items-center gap-2">
-          <Crown className="h-6 w-6 text-accent" />
-          Painel Super Admin
-        </h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Gerencie empresas, planos e usuários do sistema</p>
+    <div className="space-y-8 animate-fade-in pb-10">
+      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-5 text-primary-foreground shadow-lg shadow-primary/20">
+        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
+        
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
+              <ShieldCheck className="h-3 w-3" />
+              Painel de Controle
+            </div>
+            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Super Admin</h1>
+            <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
+              Gerencie empresas, planos e usuários globais do sistema.
+            </p>
+          </div>
+        </div>
       </div>
 
       <Tabs defaultValue="empresas" className="w-full">

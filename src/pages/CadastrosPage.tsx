@@ -9,6 +9,7 @@ import StudentsTab from "@/components/cadastros/StudentsTab";
 import PermissionsTab from "@/components/cadastros/PermissionsTab";
 import { useCadastroCompany } from "@/hooks/useCadastroCompany";
 import { TablePageSkeleton } from "@/components/PageSkeleton";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function CadastrosPage() {
   const { companies, selectedCompanyId, setSelectedCompanyId, loading, isSuperAdmin } = useCadastroCompany();

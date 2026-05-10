@@ -250,41 +250,46 @@ export default function SimuladosPage() {
               />
             </div>
 
-          <div className="flex items-center gap-2 w-full md:w-auto">
             {/* Sort */}
-            <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
-              <SelectTrigger className="w-[140px] bg-card rounded-lg">
-                <ArrowUpDown className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {sortOptions.map((s) => (
-                  <SelectItem key={s.value} value={s.value}>
-                    {s.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-2">
+              <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
+                <SelectTrigger className="w-full md:w-[150px] h-11 bg-secondary/50 border-none rounded-xl font-medium">
+                  <div className="flex items-center gap-2">
+                    <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+                    <SelectValue placeholder="Ordenar" />
+                  </div>
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border-none shadow-xl">
+                  {sortOptions.map((s) => (
+                    <SelectItem key={s.value} value={s.value} className="rounded-lg">
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
 
-            <Button
-              variant="outline"
-              size="icon"
-              className="bg-card rounded-lg"
-              onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
-              title={sortDir === "asc" ? "Crescente" : "Decrescente"}
-            >
-              {sortDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
-            </Button>
+              <Button
+                variant="secondary"
+                size="icon"
+                className="h-11 w-11 rounded-xl bg-secondary/50 hover:bg-secondary/80"
+                onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+                title={sortDir === "asc" ? "Crescente" : "Decrescente"}
+              >
+                {sortDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+              </Button>
+            </div>
+          </div>
 
-            {/* View toggle */}
-            <div className="flex rounded-lg border border-border overflow-hidden ml-auto">
+          <div className="flex items-center gap-2 self-end">
+            <span className="text-xs font-bold text-muted-foreground uppercase mr-2">Visualização</span>
+            <div className="flex p-1 bg-secondary/50 rounded-xl">
               <button
                 onClick={() => setViewMode("grid")}
                 className={cn(
-                  "p-2 transition-colors",
+                  "p-2 rounded-lg transition-all",
                   viewMode === "grid"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-card text-muted-foreground hover:bg-muted"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 <LayoutGrid className="h-4 w-4" />
@@ -292,10 +297,10 @@ export default function SimuladosPage() {
               <button
                 onClick={() => setViewMode("list")}
                 className={cn(
-                  "p-2 transition-colors",
+                  "p-2 rounded-lg transition-all",
                   viewMode === "list"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-card text-muted-foreground hover:bg-muted"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 <List className="h-4 w-4" />
@@ -304,24 +309,25 @@ export default function SimuladosPage() {
           </div>
         </div>
 
-        {/* Status pills */}
-        <div className="flex flex-wrap gap-2">
+        {/* Status pills - Standardized */}
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
+          <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mr-2">Filtrar Status</span>
           {statusFilters.map((sf) => (
             <button
               key={sf.value}
               onClick={() => setStatusFilter(sf.value)}
               className={cn(
-                "px-4 py-1.5 rounded-full text-xs font-semibold transition-all border",
+                "px-4 py-2 rounded-xl text-xs font-bold transition-all border-2",
                 statusFilter === sf.value
-                  ? "bg-primary border-primary text-primary-foreground shadow-sm scale-105"
-                  : "bg-card border-border text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                  ? "bg-primary border-primary text-white shadow-md shadow-primary/20 scale-105"
+                  : "bg-transparent border-transparent text-muted-foreground hover:bg-secondary/80"
               )}
             >
               {sf.label}
               {sf.value !== "all" && (
                 <span className={cn(
                   "ml-1.5 px-1.5 py-0.5 rounded-full text-[10px]",
-                  statusFilter === sf.value ? "bg-primary-foreground/20 text-white" : "bg-muted text-muted-foreground"
+                  statusFilter === sf.value ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
                 )}>
                   {simulados.filter((s) => s.status === sf.value).length}
                 </span>

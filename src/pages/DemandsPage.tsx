@@ -260,7 +260,6 @@ export default function DemandsPage() {
 
   return (
     <div className="space-y-8 pb-10">
-      {/* Header with Background Decorative Element */}
       <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg shadow-primary/20">
         <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
@@ -288,15 +287,14 @@ export default function DemandsPage() {
         </div>
       </div>
 
-      {/* Quick stats with modern cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Total", value: activeDemands.length, icon: ClipboardList, color: "bg-blue-500", light: "bg-blue-500/10", text: "text-blue-600" },
-          { label: "Pendentes", value: pendingCount, icon: Clock, color: "bg-amber-500", light: "bg-amber-500/10", text: "text-amber-600" },
-          { label: "Em andamento", value: inProgressCount, icon: Pencil, color: "bg-indigo-500", light: "bg-indigo-500/10", text: "text-indigo-600" },
-          { label: "Atrasadas", value: overdueCount, icon: Timer, color: "bg-destructive", light: "bg-destructive/10", text: "text-destructive", hidden: overdueCount === 0 },
+          { label: "Total", value: activeDemands.length, icon: ClipboardList, light: "bg-blue-500/10", text: "text-blue-600" },
+          { label: "Pendentes", value: pendingCount, icon: Clock, light: "bg-amber-500/10", text: "text-amber-600" },
+          { label: "Em andamento", value: inProgressCount, icon: Pencil, light: "bg-indigo-500/10", text: "text-indigo-600" },
+          { label: "Atrasadas", value: overdueCount, icon: Timer, light: "bg-destructive/10", text: "text-destructive", hidden: overdueCount === 0 },
         ].filter(s => !s.hidden).map((stat, i) => (
-          <div key={i} className="surface-elevated p-4 flex items-center gap-4 animate-fade-in border-none" style={{ animationDelay: `${i * 100}ms` }}>
+          <div key={i} className="surface-elevated p-4 flex items-center gap-4 animate-fade-in border-none shadow-sm" style={{ animationDelay: `${i * 100}ms` }}>
             <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center shrink-0", stat.light)}>
               <stat.icon className={cn("h-6 w-6", stat.text)} />
             </div>

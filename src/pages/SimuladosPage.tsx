@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useSimulados, Simulado, SimuladoSubject } from "@/hooks/useSimulados";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -215,70 +215,81 @@ export default function SimuladosPage() {
   /* ---- Render list ---- */
   const renderSimuladosList = () => (
     <div className="space-y-4">
-      {/* Quick stats */}
+      {/* Quick stats with modern cards - Same as DemandsPage */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Total", count: simulados.length, color: "text-blue-600" },
-          { label: "Rascunhos", count: draftCount, color: "text-muted-foreground" },
-          { label: "Em andamento", count: inProgressCount, color: "text-amber-600" },
-          { label: "Finalizados", count: completeCount, color: "text-emerald-600" },
+          { label: "Total", value: simulados.length, icon: ClipboardList, light: "bg-blue-500/10", text: "text-blue-600" },
+          { label: "Rascunhos", value: draftCount, icon: FileText, light: "bg-muted/50", text: "text-muted-foreground" },
+          { label: "Em andamento", value: inProgressCount, icon: Clock, light: "bg-amber-500/10", text: "text-amber-600" },
+          { label: "Finalizados", value: completeCount, icon: Trophy, light: "bg-emerald-500/10", text: "text-emerald-600" },
         ].map((stat, i) => (
-          <div key={i} className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4">
-            <span className="text-2xl font-bold font-display tracking-tight">{stat.count}</span>
-            <span className="text-xs text-muted-foreground font-medium">{stat.label}</span>
+          <div key={i} className="surface-elevated p-4 flex items-center gap-4 animate-fade-in border-none shadow-sm" style={{ animationDelay: `${i * 100}ms` }}>
+            <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center shrink-0", stat.light)}>
+              <stat.icon className={cn("h-6 w-6", stat.text)} />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-tight">{stat.label}</p>
+              <h4 className="text-2xl font-black text-foreground">{stat.value}</h4>
+            </div>
           </div>
         ))}
       </div>
 
-      {/* Toolbar */}
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
-          {/* Search */}
-          <div className="relative w-full md:w-[320px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Buscar título, disciplina..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 bg-card border-border/60 focus:border-primary/50 transition-all rounded-lg"
-            />
+      {/* Toolbar - Standardized with DemandsPage style */}
+      <div className="surface-elevated p-5 space-y-5 border-none shadow-md">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3 flex-1">
+            {/* Search */}
+            <div className="relative w-full md:w-80">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar título, disciplina..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10 h-11 bg-secondary/50 border-none focus-visible:ring-primary/20 rounded-xl font-medium"
+              />
+            </div>
+
+            {/* Sort */}
+            <div className="flex items-center gap-2">
+              <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
+                <SelectTrigger className="w-full md:w-[150px] h-11 bg-secondary/50 border-none rounded-xl font-medium">
+                  <div className="flex items-center gap-2">
+                    <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+                    <SelectValue placeholder="Ordenar" />
+                  </div>
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border-none shadow-xl">
+                  {sortOptions.map((s) => (
+                    <SelectItem key={s.value} value={s.value} className="rounded-lg">
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Button
+                variant="secondary"
+                size="icon"
+                className="h-11 w-11 rounded-xl bg-secondary/50 hover:bg-secondary/80"
+                onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+                title={sortDir === "asc" ? "Crescente" : "Decrescente"}
+              >
+                {sortDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+              </Button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 w-full md:w-auto">
-            {/* Sort */}
-            <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
-              <SelectTrigger className="w-[140px] bg-card rounded-lg">
-                <ArrowUpDown className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {sortOptions.map((s) => (
-                  <SelectItem key={s.value} value={s.value}>
-                    {s.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Button
-              variant="outline"
-              size="icon"
-              className="bg-card rounded-lg"
-              onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
-              title={sortDir === "asc" ? "Crescente" : "Decrescente"}
-            >
-              {sortDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
-            </Button>
-
-            {/* View toggle */}
-            <div className="flex rounded-lg border border-border overflow-hidden ml-auto">
+          <div className="flex items-center gap-2 self-end">
+            <span className="text-xs font-bold text-muted-foreground uppercase mr-2">Visualização</span>
+            <div className="flex p-1 bg-secondary/50 rounded-xl">
               <button
                 onClick={() => setViewMode("grid")}
                 className={cn(
-                  "p-2 transition-colors",
+                  "p-2 rounded-lg transition-all",
                   viewMode === "grid"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-card text-muted-foreground hover:bg-muted"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 <LayoutGrid className="h-4 w-4" />
@@ -286,10 +297,10 @@ export default function SimuladosPage() {
               <button
                 onClick={() => setViewMode("list")}
                 className={cn(
-                  "p-2 transition-colors",
+                  "p-2 rounded-lg transition-all",
                   viewMode === "list"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-card text-muted-foreground hover:bg-muted"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 <List className="h-4 w-4" />
@@ -298,24 +309,25 @@ export default function SimuladosPage() {
           </div>
         </div>
 
-        {/* Status pills */}
-        <div className="flex flex-wrap gap-2">
+        {/* Status pills - Standardized */}
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
+          <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mr-2">Filtrar Status</span>
           {statusFilters.map((sf) => (
             <button
               key={sf.value}
               onClick={() => setStatusFilter(sf.value)}
               className={cn(
-                "px-4 py-1.5 rounded-full text-xs font-semibold transition-all border",
+                "px-4 py-2 rounded-xl text-xs font-bold transition-all border-2",
                 statusFilter === sf.value
-                  ? "bg-primary border-primary text-primary-foreground shadow-sm scale-105"
-                  : "bg-card border-border text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                  ? "bg-primary border-primary text-white shadow-md shadow-primary/20 scale-105"
+                  : "bg-transparent border-transparent text-muted-foreground hover:bg-secondary/80"
               )}
             >
               {sf.label}
               {sf.value !== "all" && (
                 <span className={cn(
                   "ml-1.5 px-1.5 py-0.5 rounded-full text-[10px]",
-                  statusFilter === sf.value ? "bg-primary-foreground/20 text-white" : "bg-muted text-muted-foreground"
+                  statusFilter === sf.value ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
                 )}>
                   {simulados.filter((s) => s.status === sf.value).length}
                 </span>
@@ -325,11 +337,11 @@ export default function SimuladosPage() {
         </div>
       </div>
 
-      {/* Results count & Sparkle icon for feedback */}
-      <div className="flex items-center justify-between px-1">
-        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-          <Sparkles className="h-3 w-3 text-primary/60" />
-          {results.length} simulado{results.length !== 1 ? "s" : ""} encontrado{results.length !== 1 ? "s" : ""}
+      {/* Results count */}
+      <div className="flex items-center gap-2">
+        <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+        <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
+          {results.length} {results.length === 1 ? "simulado encontrado" : "simulados encontrados"}
         </p>
       </div>
 
@@ -344,12 +356,12 @@ export default function SimuladosPage() {
       )}
 
       {results.length === 0 && !showNew && (
-        <Card className="py-20 flex flex-col items-center justify-center text-center bg-muted/5 border-dashed border-2">
-          <div className="p-5 rounded-full bg-muted/20 mb-4 animate-in fade-in zoom-in duration-500">
-            <BookOpen className="h-12 w-12 text-muted-foreground/30" />
+        <div className="surface-elevated flex flex-col items-center justify-center py-20 text-center border-none shadow-sm animate-in fade-in zoom-in duration-300">
+          <div className="h-20 w-20 rounded-full bg-secondary/50 flex items-center justify-center mb-6">
+            <ClipboardList className="h-10 w-10 text-muted-foreground/40" />
           </div>
-          <h3 className="text-lg font-bold text-foreground/80 tracking-tight">Nenhum simulado por aqui</h3>
-          <p className="text-sm text-muted-foreground max-w-[280px] mt-1 mx-auto">
+          <h3 className="text-xl font-bold text-foreground mb-2">Nenhum simulado por aqui</h3>
+          <p className="text-muted-foreground max-w-xs mx-auto mb-8 font-medium">
             {isProfessor 
               ? "Não encontramos nenhum simulado atribuído ao seu perfil no momento." 
               : "Comece criando seu primeiro simulado multidisciplinar para as turmas."}
@@ -359,52 +371,66 @@ export default function SimuladosPage() {
               <Plus className="h-5 w-5" /> Criar Simulado
             </Button>
           )}
-        </Card>
+        </div>
       )}
 
       {/* List view */}
       {viewMode === "list" && results.length > 0 && (
-        <div className="rounded-lg border border-border overflow-hidden bg-card">
-          <div className="grid grid-cols-[1fr_120px_140px_100px] gap-2 px-4 py-2.5 bg-muted/50 text-xs font-medium text-muted-foreground border-b border-border">
-            <button className="flex items-center gap-1 hover:text-foreground text-left" onClick={() => toggleSort("title")}>
-              Título
-              {sortField === "title" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-            </button>
-            <span>Turmas</span>
-            <button className="flex items-center gap-1 hover:text-foreground text-left" onClick={() => toggleSort("deadline")}>
-              Prazo
-              {sortField === "deadline" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-            </button>
-            <button className="flex items-center gap-1 hover:text-foreground text-left" onClick={() => toggleSort("status")}>
-              Status
-              {sortField === "status" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-            </button>
-          </div>
+        <div className="space-y-2 flex-1 mt-4">
           {results.map((sim) => (
-            <button
+            <Card
               key={sim.id}
-              onClick={() => setExpandedId(expandedId === sim.id ? null : sim.id)}
-              className="grid grid-cols-[1fr_120px_140px_100px] gap-2 px-4 py-3 text-sm w-full text-left border-b border-border last:border-b-0 hover:bg-muted/30 transition-colors items-center"
+              className="shadow-sm hover:shadow-md transition-all duration-200 animate-fade-in border-none surface-elevated"
             >
-              <div className="min-w-0">
-                <span className="font-medium text-foreground truncate block">{sim.title}</span>
-                <span className="text-xs text-muted-foreground">{sim.subjects.length} disciplina(s)</span>
-              </div>
-              <span className="text-muted-foreground text-xs truncate">{sim.class_groups.join(", ")}</span>
-              <span className="flex items-center gap-1 text-muted-foreground">
-                <Clock className="h-3 w-3" />
-                {sim.deadline ? new Date(sim.deadline).toLocaleDateString("pt-BR") : "—"}
-              </span>
-              <Badge className={cn(
-                "text-xs",
-                sim.status === "draft" ? "bg-muted text-muted-foreground" :
-                sim.status === "sent" ? "bg-info/10 text-info" :
-                sim.status === "in_progress" ? "bg-warning/10 text-warning" :
-                "bg-success/10 text-success"
-              )}>
-                {statusLabels[sim.status]}
-              </Badge>
-            </button>
+              <CardContent className="p-4 flex items-center justify-between">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className={cn(
+                    "p-2.5 rounded-xl shrink-0",
+                    sim.status === "complete" ? "bg-emerald-500/10 text-emerald-600" : 
+                    sim.status === "in_progress" ? "bg-amber-500/10 text-amber-600" :
+                    "bg-blue-500/10 text-primary"
+                  )}>
+                    <ClipboardList className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="text-sm font-bold text-foreground truncate">{sim.title}</h3>
+                      <Badge className={cn(
+                        "text-[10px] font-bold px-2 py-0 h-4 uppercase",
+                        sim.status === "draft" ? "bg-muted text-muted-foreground" :
+                        sim.status === "sent" ? "bg-blue-100 text-blue-700" :
+                        sim.status === "in_progress" ? "bg-amber-100 text-amber-700" :
+                        "bg-emerald-100 text-emerald-700"
+                      )}>
+                        {statusLabels[sim.status]}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-3 text-[10px] font-bold text-muted-foreground uppercase tracking-tight">
+                      <span className="flex items-center gap-1">
+                        <LayoutGrid className="h-3 w-3" /> {sim.class_groups.join(", ")}
+                      </span>
+                      <span>•</span>
+                      <span>{sim.subjects.length} disciplinas</span>
+                      <span>•</span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        {sim.deadline ? new Date(sim.deadline).toLocaleDateString("pt-BR") : "—"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button 
+                    variant="secondary" 
+                    size="sm" 
+                    className="h-9 px-4 rounded-xl font-bold text-xs"
+                    onClick={() => setExpandedId(expandedId === sim.id ? null : sim.id)}
+                  >
+                    {expandedId === sim.id ? "Recolher" : "Detalhes"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}
@@ -472,19 +498,35 @@ export default function SimuladosPage() {
   );
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground font-display">Simulados</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            {isProfessor ? "Simulados atribuídos a você" : "Crie e gerencie simulados multidisciplinares"}
-          </p>
+    <div className="space-y-8 animate-fade-in pb-10">
+      {/* Modern Header - Same as DemandsPage */}
+      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg shadow-primary/20">
+        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
+        
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
+              <ClipboardList className="h-3.5 w-3.5" />
+              Gestão Acadêmica
+            </div>
+            <h1 className="text-3xl md:text-4xl font-extrabold font-display tracking-tight">Simulados</h1>
+            <p className="text-primary-foreground/80 max-w-md font-medium">
+              {isProfessor ? "Acompanhe os simulados multidisciplinares atribuídos a você." : "Crie e gerencie simulados multidisciplinares para suas turmas."}
+            </p>
+          </div>
+          
+          {isCoordinator && (
+            <Button 
+              onClick={() => setShowNew(true)} 
+              size="lg"
+              className="bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10 gap-2 font-bold h-12 px-6 rounded-2xl"
+            >
+              <Plus className="h-5 w-5" />
+              Novo Simulado
+            </Button>
+          )}
         </div>
-        {isCoordinator && (
-          <Button onClick={() => setShowNew(true)} className="gap-2">
-            <Plus className="h-4 w-4" /> Novo Simulado
-          </Button>
-        )}
       </div>
 
       {isCoordinator ? (

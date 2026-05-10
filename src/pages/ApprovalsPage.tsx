@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { examTypeLabels } from "@/data/constants";
 import { Demand } from "@/types";
 import { useAuth } from "@/hooks/useAuth";
@@ -261,90 +261,115 @@ export default function ApprovalsPage() {
   const finalCount = filtered.filter((d) => d.status === "final").length;
 
   return (
-    <div className="flex flex-col animate-fade-in h-full">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground font-display flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Archive className="h-5 w-5 text-primary" />
+    <div className="flex flex-col animate-fade-in h-full space-y-8 pb-10">
+      {/* Modern Header - Standardized with other pages */}
+      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg shadow-primary/20">
+        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
+        
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
+              <Archive className="h-3.5 w-3.5" />
+              Gestão Acadêmica
             </div>
-            Arquivadas
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Provas e simulados aprovados ou finalizados
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {/* Stats pills */}
-          <div className="hidden md:flex items-center gap-2 mr-3">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted text-sm">
-              <span className="font-bold text-foreground">{filtered.length}</span>
-              <span className="text-muted-foreground">Total</span>
-            </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 text-sm">
-              <span className="font-bold text-emerald-600">{approvedCount}</span>
-              <span className="text-emerald-600/70">Aprovadas</span>
-            </div>
+            <h1 className="text-3xl md:text-4xl font-extrabold font-display tracking-tight">Arquivadas</h1>
+            <p className="text-primary-foreground/80 max-w-md font-medium">
+              Provas e simulados aprovados ou finalizados e prontos para aplicação.
+            </p>
           </div>
-          <div className="flex items-center gap-0.5 bg-muted rounded-lg p-1">
-            <Button
-              variant={viewMode === "kanban" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => { setViewMode("kanban"); setCurrentPage(1); }}
-              className="gap-1.5 h-8 text-xs"
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              Kanban
-            </Button>
-            <Button
-              variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => { setViewMode("list"); setCurrentPage(1); }}
-              className="gap-1.5 h-8 text-xs"
-            >
-              <List className="h-3.5 w-3.5" />
-              Lista
-            </Button>
+          
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white/20 backdrop-blur-md text-sm">
+              <span className="font-bold text-white">{filtered.length}</span>
+              <span className="text-white/70">Total</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Search + Filters */}
-      <Card className="mb-4 shadow-sm">
-        <CardContent className="p-4">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-2">
+          {/* Stats pills */}
+          <div className="hidden md:flex items-center gap-2">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted text-sm shadow-sm">
+              <span className="font-bold text-foreground">{filtered.length}</span>
+              <span className="text-muted-foreground font-medium">Total</span>
+            </div>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 text-sm border border-emerald-500/10">
+              <span className="font-bold text-emerald-600">{approvedCount}</span>
+              <span className="text-emerald-600/70 font-medium">Aprovadas</span>
+            </div>
+          </div>
+        </div>
+        
+        <div className="flex items-center gap-2 self-end">
+          <span className="text-xs font-bold text-muted-foreground uppercase mr-2">Visualização</span>
+          <div className="flex p-1 bg-secondary/50 rounded-xl shadow-inner">
+            <button
+              onClick={() => { setViewMode("kanban"); setCurrentPage(1); }}
+              className={cn(
+                "p-2 rounded-lg transition-all",
+                viewMode === "kanban"
+                  ? "bg-white text-primary shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+            <button
+              onClick={() => { setViewMode("list"); setCurrentPage(1); }}
+              className={cn(
+                "p-2 rounded-lg transition-all",
+                viewMode === "list"
+                  ? "bg-white text-primary shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <List className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Toolbar - Standardized with other pages */}
+      <div className="surface-elevated p-5 space-y-5 border-none shadow-md">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3 flex-1">
+            {/* Search */}
+            <div className="relative w-full md:w-80">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Buscar por disciplina, professor, turma..."
+                placeholder="Buscar disciplina, professor, turma..."
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-                className="pl-9"
+                className="pl-10 h-11 bg-secondary/50 border-none focus-visible:ring-primary/20 rounded-xl font-medium"
               />
             </div>
+
             <Select value={filterSubject} onValueChange={(v) => { setFilterSubject(v); setCurrentPage(1); }}>
-              <SelectTrigger className="w-[170px]">
+              <SelectTrigger className="w-full md:w-[170px] h-11 bg-secondary/50 border-none rounded-xl font-medium">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="h-3.5 w-3.5 text-muted-foreground" />
+                  <BookOpen className="h-4 w-4 text-muted-foreground" />
                   <SelectValue placeholder="Disciplina" />
                 </div>
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="rounded-xl border-none shadow-xl">
                 <SelectItem value="all">Todas disciplinas</SelectItem>
                 {dbSubjects.map((s) => (
                   <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
+
             <Select value={filterTeacher} onValueChange={(v) => { setFilterTeacher(v); setCurrentPage(1); }}>
-              <SelectTrigger className="w-[170px]">
+              <SelectTrigger className="w-full md:w-[170px] h-11 bg-secondary/50 border-none rounded-xl font-medium">
                 <div className="flex items-center gap-2">
-                  <User className="h-3.5 w-3.5 text-muted-foreground" />
+                  <User className="h-4 w-4 text-muted-foreground" />
                   <SelectValue placeholder="Professor" />
                 </div>
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="rounded-xl border-none shadow-xl">
                 <SelectItem value="all">Todos professores</SelectItem>
                 {teachers.map((t) => (
                   <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
@@ -352,19 +377,26 @@ export default function ApprovalsPage() {
               </SelectContent>
             </Select>
 
-            <Button variant="outline" size="sm" onClick={() => setSortOrder(p => p === "newest" ? "oldest" : "newest")} className="gap-1.5 text-xs">
-              {sortOrder === "newest" ? <ArrowDown className="h-3.5 w-3.5" /> : <ArrowUp className="h-3.5 w-3.5" />}
-              {sortOrder === "newest" ? "Mais recentes" : "Mais antigas"}
-            </Button>
-
-            {hasActiveFilters && (
-              <Button variant="ghost" size="sm" onClick={clearFilters} className="text-xs gap-1 text-destructive hover:text-destructive">
-                <X className="h-3 w-3" /> Limpar filtros
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="secondary" 
+                size="sm" 
+                onClick={() => setSortOrder(p => p === "newest" ? "oldest" : "newest")} 
+                className="gap-2 h-11 px-4 bg-secondary/50 border-none rounded-xl font-medium"
+              >
+                {sortOrder === "newest" ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />}
+                {sortOrder === "newest" ? "Recentes" : "Antigas"}
               </Button>
-            )}
+
+              {hasActiveFilters && (
+                <Button variant="ghost" size="sm" onClick={clearFilters} className="h-11 px-4 text-xs gap-1 text-destructive hover:text-destructive hover:bg-destructive/5 rounded-xl font-bold uppercase tracking-wider">
+                  <X className="h-3.5 w-3.5" /> Limpar
+                </Button>
+              )}
+            </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Folders */}
       <FolderManager

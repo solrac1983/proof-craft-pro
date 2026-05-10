@@ -373,6 +373,38 @@ export default function CorrectionsTab({ simulados }: Props) {
   const maxScore = results.length > 0 ? Math.max(...results.map(r => r.score)) : 0;
   const minScore = results.length > 0 ? Math.min(...results.map(r => r.score)) : 0;
 
+  const participationRate = students.length > 0 
+    ? Math.round((results.length / students.length) * 100) 
+    : 0;
+
+  const subjectAverages = useMemo(() => {
+    if (!selectedSim || results.length === 0) return [];
+    const stats: Record<string, { correct: number; total: number }> = {};
+    
+    results.forEach(res => {
+      let qNum = 1;
+      selectedSim.subjects.forEach(s => {
+        if (s.type === "discursiva") return;
+        if (!stats[s.subject_name]) stats[s.subject_name] = { correct: 0, total: 0 };
+        
+        for (let i = 0; i < s.question_count; i++) {
+          const studentAns = res.answers[String(qNum)]?.toUpperCase();
+          const correctAns = answerKey[qNum];
+          if (studentAns && correctAns && studentAns === correctAns) {
+            stats[s.subject_name].correct++;
+          }
+          stats[s.subject_name].total++;
+          qNum++;
+        }
+      });
+    });
+    
+    return Object.entries(stats).map(([name, data]) => ({
+      name,
+      average: data.total > 0 ? Math.round((data.correct / data.total) * 100) : 0
+    }));
+  }, [selectedSim, results, answerKey]);
+
   return (
     <div className="space-y-6">
       {/* Selector */}

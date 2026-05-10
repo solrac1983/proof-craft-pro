@@ -43,6 +43,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { showInvokeError, showInvokeSuccess } from "@/lib/invokeFunction";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 // Unified item type for both demands and simulados
 interface ApprovalItem {

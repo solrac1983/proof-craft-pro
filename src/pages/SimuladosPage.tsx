@@ -216,29 +216,18 @@ export default function SimuladosPage() {
   const renderSimuladosList = () => (
     <div className="space-y-4">
       {/* Quick stats */}
-      <div className="flex flex-wrap gap-3">
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-          <span className="font-semibold text-foreground">{simulados.length}</span>
-          <span className="text-muted-foreground">Total</span>
-        </div>
-        {draftCount > 0 && (
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-            <span className="font-semibold text-foreground">{draftCount}</span>
-            <span className="text-muted-foreground">Rascunhos</span>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {[
+          { label: "Total", count: simulados.length, color: "text-blue-600" },
+          { label: "Rascunhos", count: draftCount, color: "text-muted-foreground" },
+          { label: "Em andamento", count: inProgressCount, color: "text-amber-600" },
+          { label: "Finalizados", count: completeCount, color: "text-emerald-600" },
+        ].map((stat, i) => (
+          <div key={i} className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4">
+            <span className="text-2xl font-bold font-display tracking-tight">{stat.count}</span>
+            <span className="text-xs text-muted-foreground font-medium">{stat.label}</span>
           </div>
-        )}
-        {inProgressCount > 0 && (
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-            <span className="font-semibold text-foreground">{inProgressCount}</span>
-            <span className="text-muted-foreground">Em andamento</span>
-          </div>
-        )}
-        {completeCount > 0 && (
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-            <span className="font-semibold text-foreground">{completeCount}</span>
-            <span className="text-muted-foreground">Completos</span>
-          </div>
-        )}
+        ))}
       </div>
 
       {/* Toolbar */}

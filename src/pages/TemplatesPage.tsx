@@ -18,33 +18,23 @@ export default function TemplatesPage() {
   const [docActiveFolderId, setDocActiveFolderId] = useState<string | null>(null);
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-5 text-primary-foreground shadow-lg shadow-primary/20">
-        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
-        
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
-              <BookOpen className="h-3 w-3" />
-              Recursos de Design
-            </div>
-            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Modelos</h1>
-            <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
-              Gerencie cabeçalhos de provas e modelos de documentos para padronização.
-            </p>
-          </div>
-          
+    <div className="space-y-6 animate-fade-in pb-10">
+      <PageHeader
+        title="Modelos"
+        badge="Recursos de Design"
+        icon={BookOpen}
+        description="Gerencie cabeçalhos de provas e modelos de documentos para padronização."
+        actions={
           <Button 
             onClick={() => navigate("/provas/editor")} 
             variant="secondary"
-            className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90"
+            className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90 h-10 rounded-xl"
           >
             <FileEdit className="h-4 w-4" />
             Criar modelo no editor
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       <Tabs defaultValue="cabecalhos" className="w-full">
         <TabsList className="mb-4 flex-wrap h-auto gap-1">

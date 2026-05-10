@@ -12,6 +12,7 @@ import TeachersReport from "@/components/reports/TeachersReport";
 import SubjectsReport from "@/components/reports/SubjectsReport";
 import TimelineReport from "@/components/reports/TimelineReport";
 import GradesReport from "@/components/reports/GradesReport";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function ReportsPage() {
   const { companyDemands, loading } = useCompanyDemands();

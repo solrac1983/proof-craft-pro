@@ -337,11 +337,11 @@ export default function SimuladosPage() {
         </div>
       </div>
 
-      {/* Results count & Sparkle icon for feedback */}
-      <div className="flex items-center justify-between px-1">
-        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-          <Sparkles className="h-3 w-3 text-primary/60" />
-          {results.length} simulado{results.length !== 1 ? "s" : ""} encontrado{results.length !== 1 ? "s" : ""}
+      {/* Results count */}
+      <div className="flex items-center gap-2">
+        <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+        <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
+          {results.length} {results.length === 1 ? "simulado encontrado" : "simulados encontrados"}
         </p>
       </div>
 

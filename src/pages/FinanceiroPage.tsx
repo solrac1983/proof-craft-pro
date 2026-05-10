@@ -23,6 +23,7 @@ import InvoicesSection from "@/components/financeiro/InvoicesSection";
 import FinancialOverview from "@/components/financeiro/FinancialOverview";
 import DueAlertsSection from "@/components/financeiro/DueAlertsSection";
 import { FinanceiroSkeleton } from "@/components/PageSkeleton";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function FinanceiroPage() {
   const { role, loading: authLoading } = useAuth();

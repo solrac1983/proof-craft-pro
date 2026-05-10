@@ -152,7 +152,7 @@ export const Pagination = Extension.create<PaginationOptions>({
       const reservedBottom = parseFloat(cs.getPropertyValue('--page-reserved-bottom') || '0') || 0
       const contentHeightPx = Math.max(
         80,
-        pageHeightPx - padTop - padBottom - reservedTop - reservedBottom,
+        pageHeightPx - reservedTop - reservedBottom,
       )
 
       const widgets: Decoration[] = []

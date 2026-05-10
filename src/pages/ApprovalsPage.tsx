@@ -332,41 +332,44 @@ export default function ApprovalsPage() {
         </div>
       </div>
 
-      {/* Search + Filters */}
-      <Card className="mb-4 shadow-sm">
-        <CardContent className="p-4">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      {/* Toolbar - Standardized with other pages */}
+      <div className="surface-elevated p-5 space-y-5 border-none shadow-md">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3 flex-1">
+            {/* Search */}
+            <div className="relative w-full md:w-80">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Buscar por disciplina, professor, turma..."
+                placeholder="Buscar disciplina, professor, turma..."
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-                className="pl-9"
+                className="pl-10 h-11 bg-secondary/50 border-none focus-visible:ring-primary/20 rounded-xl font-medium"
               />
             </div>
+
             <Select value={filterSubject} onValueChange={(v) => { setFilterSubject(v); setCurrentPage(1); }}>
-              <SelectTrigger className="w-[170px]">
+              <SelectTrigger className="w-full md:w-[170px] h-11 bg-secondary/50 border-none rounded-xl font-medium">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="h-3.5 w-3.5 text-muted-foreground" />
+                  <BookOpen className="h-4 w-4 text-muted-foreground" />
                   <SelectValue placeholder="Disciplina" />
                 </div>
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="rounded-xl border-none shadow-xl">
                 <SelectItem value="all">Todas disciplinas</SelectItem>
                 {dbSubjects.map((s) => (
                   <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
+
             <Select value={filterTeacher} onValueChange={(v) => { setFilterTeacher(v); setCurrentPage(1); }}>
-              <SelectTrigger className="w-[170px]">
+              <SelectTrigger className="w-full md:w-[170px] h-11 bg-secondary/50 border-none rounded-xl font-medium">
                 <div className="flex items-center gap-2">
-                  <User className="h-3.5 w-3.5 text-muted-foreground" />
+                  <User className="h-4 w-4 text-muted-foreground" />
                   <SelectValue placeholder="Professor" />
                 </div>
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="rounded-xl border-none shadow-xl">
                 <SelectItem value="all">Todos professores</SelectItem>
                 {teachers.map((t) => (
                   <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
@@ -374,19 +377,26 @@ export default function ApprovalsPage() {
               </SelectContent>
             </Select>
 
-            <Button variant="outline" size="sm" onClick={() => setSortOrder(p => p === "newest" ? "oldest" : "newest")} className="gap-1.5 text-xs">
-              {sortOrder === "newest" ? <ArrowDown className="h-3.5 w-3.5" /> : <ArrowUp className="h-3.5 w-3.5" />}
-              {sortOrder === "newest" ? "Mais recentes" : "Mais antigas"}
-            </Button>
-
-            {hasActiveFilters && (
-              <Button variant="ghost" size="sm" onClick={clearFilters} className="text-xs gap-1 text-destructive hover:text-destructive">
-                <X className="h-3 w-3" /> Limpar filtros
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="secondary" 
+                size="sm" 
+                onClick={() => setSortOrder(p => p === "newest" ? "oldest" : "newest")} 
+                className="gap-2 h-11 px-4 bg-secondary/50 border-none rounded-xl font-medium"
+              >
+                {sortOrder === "newest" ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />}
+                {sortOrder === "newest" ? "Recentes" : "Antigas"}
               </Button>
-            )}
+
+              {hasActiveFilters && (
+                <Button variant="ghost" size="sm" onClick={clearFilters} className="h-11 px-4 text-xs gap-1 text-destructive hover:text-destructive hover:bg-destructive/5 rounded-xl font-bold uppercase tracking-wider">
+                  <X className="h-3.5 w-3.5" /> Limpar
+                </Button>
+              )}
+            </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Folders */}
       <FolderManager

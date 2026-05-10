@@ -138,24 +138,13 @@ export default function MinhasTurmasPage() {
   }
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-5 text-primary-foreground shadow-lg shadow-primary/20">
-        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
-        
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
-              <Users className="h-3 w-3" />
-              Gestão de Grupos
-            </div>
-            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Minhas Turmas</h1>
-            <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
-              Clique em uma turma para ver alunos, avaliações e simulados vinculados.
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="space-y-6 animate-fade-in pb-10">
+      <PageHeader
+        title="Minhas Turmas"
+        badge="Gestão de Grupos"
+        icon={Users}
+        description="Clique em uma turma para ver alunos, avaliações e simulados vinculados."
+      />
 
       {classGroups.length === 0 ? (
         <Card>

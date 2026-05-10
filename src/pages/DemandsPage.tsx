@@ -258,140 +258,167 @@ export default function DemandsPage() {
   if (demandsLoading) return <CardGridSkeleton cards={4} />;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground font-display">Avaliações</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Gerencie todas as avaliações de provas
-          </p>
-        </div>
-        <Button onClick={() => navigate(role === "professor" ? "/provas/editor" : "/demandas/nova")} className="gap-2">
-          <Plus className="h-4 w-4" />
-          Nova Avaliação
-        </Button>
-      </div>
-
-      {/* Quick stats */}
-      <div className="flex flex-wrap gap-3">
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-          <span className="font-semibold text-foreground">{activeDemands.length}</span>
-          <span className="text-muted-foreground">Total</span>
-        </div>
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-          <span className="font-semibold text-foreground">{pendingCount}</span>
-          <span className="text-muted-foreground">Pendentes</span>
-        </div>
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-          <span className="font-semibold text-foreground">{inProgressCount}</span>
-          <span className="text-muted-foreground">Em andamento</span>
-        </div>
-        {overdueCount > 0 && (
-          <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm">
-            <span className="font-semibold text-destructive">{overdueCount}</span>
-            <span className="text-destructive/80">Atrasadas</span>
+    <div className="space-y-8 pb-10">
+      {/* Header with Background Decorative Element */}
+      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg shadow-primary/20">
+        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
+        
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
+              <ClipboardList className="h-3.5 w-3.5" />
+              Gestão Acadêmica
+            </div>
+            <h1 className="text-3xl md:text-4xl font-extrabold font-display tracking-tight">Avaliações</h1>
+            <p className="text-primary-foreground/80 max-w-md font-medium">
+              Gerencie e acompanhe o fluxo de elaboração das provas e avaliações escolares.
+            </p>
           </div>
-        )}
-      </div>
-
-      {/* Toolbar */}
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Search */}
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Buscar professor, disciplina ou turma..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
-            />
-          </div>
-
-          {/* Exam type filter */}
-          <Select value={examTypeFilter} onValueChange={(v) => setExamTypeFilter(v as ExamType | "all")}>
-            <SelectTrigger className="w-[160px]">
-              <SlidersHorizontal className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {examTypeFilters.map((f) => (
-                <SelectItem key={f.value} value={f.value}>
-                  {f.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {/* Sort */}
-          <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
-            <SelectTrigger className="w-[140px]">
-              <ArrowUpDown className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {sortOptions.map((s) => (
-                <SelectItem key={s.value} value={s.value}>
-                  {s.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
-            title={sortDir === "asc" ? "Crescente" : "Decrescente"}
+          
+          <Button 
+            onClick={() => navigate(role === "professor" ? "/provas/editor" : "/demandas/nova")} 
+            size="lg"
+            className="bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10 gap-2 font-bold h-12 px-6 rounded-2xl"
           >
-            {sortDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+            <Plus className="h-5 w-5" />
+            Nova Avaliação
           </Button>
+        </div>
+      </div>
 
-          {/* View toggle */}
-          <div className="flex rounded-md border border-border overflow-hidden ml-auto">
-            <button
-              onClick={() => setViewMode("grid")}
-              className={cn(
-                "p-2 transition-colors",
-                viewMode === "grid"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:bg-secondary"
-              )}
-            >
-              <LayoutGrid className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setViewMode("list")}
-              className={cn(
-                "p-2 transition-colors",
-                viewMode === "list"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:bg-secondary"
-              )}
-            >
-              <List className="h-4 w-4" />
-            </button>
+      {/* Quick stats with modern cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {[
+          { label: "Total", value: activeDemands.length, icon: ClipboardList, color: "bg-blue-500", light: "bg-blue-500/10", text: "text-blue-600" },
+          { label: "Pendentes", value: pendingCount, icon: Clock, color: "bg-amber-500", light: "bg-amber-500/10", text: "text-amber-600" },
+          { label: "Em andamento", value: inProgressCount, icon: Pencil, color: "bg-indigo-500", light: "bg-indigo-500/10", text: "text-indigo-600" },
+          { label: "Atrasadas", value: overdueCount, icon: Timer, color: "bg-destructive", light: "bg-destructive/10", text: "text-destructive", hidden: overdueCount === 0 },
+        ].filter(s => !s.hidden).map((stat, i) => (
+          <div key={i} className="surface-elevated p-4 flex items-center gap-4 animate-fade-in border-none" style={{ animationDelay: `${i * 100}ms` }}>
+            <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center shrink-0", stat.light)}>
+              <stat.icon className={cn("h-6 w-6", stat.text)} />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-tight">{stat.label}</p>
+              <h4 className="text-2xl font-black text-foreground">{stat.value}</h4>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Toolbar - More organized */}
+      <div className="surface-elevated p-5 space-y-5 border-none shadow-md">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3 flex-1">
+            {/* Search */}
+            <div className="relative w-full md:w-80">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar disciplina, professor ou turma..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10 h-11 bg-secondary/50 border-none focus-visible:ring-primary/20 rounded-xl font-medium"
+              />
+            </div>
+
+            {/* Exam type filter */}
+            <Select value={examTypeFilter} onValueChange={(v) => setExamTypeFilter(v as ExamType | "all")}>
+              <SelectTrigger className="w-full md:w-[180px] h-11 bg-secondary/50 border-none rounded-xl font-medium">
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
+                  <SelectValue placeholder="Tipo" />
+                </div>
+              </SelectTrigger>
+              <SelectContent className="rounded-xl border-none shadow-xl">
+                {examTypeFilters.map((f) => (
+                  <SelectItem key={f.value} value={f.value} className="rounded-lg">
+                    {f.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Sort */}
+            <div className="flex items-center gap-2">
+              <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
+                <SelectTrigger className="w-full md:w-[150px] h-11 bg-secondary/50 border-none rounded-xl font-medium">
+                  <div className="flex items-center gap-2">
+                    <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+                    <SelectValue placeholder="Ordenar" />
+                  </div>
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border-none shadow-xl">
+                  {sortOptions.map((s) => (
+                    <SelectItem key={s.value} value={s.value} className="rounded-lg">
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Button
+                variant="secondary"
+                size="icon"
+                className="h-11 w-11 rounded-xl bg-secondary/50 hover:bg-secondary/80"
+                onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+                title={sortDir === "asc" ? "Crescente" : "Decrescente"}
+              >
+                {sortDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-end">
+            <span className="text-xs font-bold text-muted-foreground uppercase mr-2">Visualização</span>
+            <div className="flex p-1 bg-secondary/50 rounded-xl">
+              <button
+                onClick={() => setViewMode("grid")}
+                className={cn(
+                  "p-2 rounded-lg transition-all",
+                  viewMode === "grid"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => setViewMode("list")}
+                className={cn(
+                  "p-2 rounded-lg transition-all",
+                  viewMode === "list"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <List className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Status pills */}
-        <div className="flex flex-wrap gap-1.5">
+        {/* Status pills - more refined */}
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
+          <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mr-2">Filtrar Status</span>
           {statusFilters.map((sf) => (
             <button
               key={sf.value}
               onClick={() => setStatusFilter(sf.value)}
               className={cn(
-                "px-3 py-1.5 rounded-full text-xs font-medium transition-colors",
+                "px-4 py-2 rounded-xl text-xs font-bold transition-all border-2",
                 statusFilter === sf.value
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                  ? "bg-primary border-primary text-white shadow-md shadow-primary/20 scale-105"
+                  : "bg-transparent border-transparent text-muted-foreground hover:bg-secondary/80"
               )}
             >
               {sf.label}
               {sf.value !== "all" && (
-                <span className="ml-1 opacity-70">
-                ({activeDemands.filter((d) => d.status === sf.value).length})
+                <span className={cn(
+                  "ml-2 px-1.5 py-0.5 rounded-md text-[10px]",
+                  statusFilter === sf.value ? "bg-white/20" : "bg-secondary text-secondary-foreground"
+                )}>
+                  {activeDemands.filter((d) => d.status === sf.value).length}
                 </span>
               )}
             </button>

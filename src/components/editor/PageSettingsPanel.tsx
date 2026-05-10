@@ -10,7 +10,7 @@ import { FileText, Ruler, LayoutGrid } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
-export type PaperSize = "a4" | "letter" | "legal";
+export type PaperSize = "a4" | "a3" | "letter" | "legal";
 
 export interface PageSettings {
   paper: PaperSize;
@@ -24,6 +24,7 @@ export interface PageSettings {
 
 const PAPER_DIMENSIONS: Record<PaperSize, { w: string; h: string; label: string }> = {
   a4: { w: "210mm", h: "297mm", label: "A4 (210 × 297 mm)" },
+  a3: { w: "297mm", h: "420mm", label: "A3 (297 × 420 mm)" },
   letter: { w: "216mm", h: "279mm", label: "Carta (216 × 279 mm)" },
   legal: { w: "216mm", h: "356mm", label: "Ofício (216 × 356 mm)" },
 };

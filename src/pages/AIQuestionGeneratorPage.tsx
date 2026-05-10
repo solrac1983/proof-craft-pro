@@ -373,7 +373,7 @@ export default function AIQuestionGeneratorPage() {
           {/* Custom Instructions */}
           <div className="glass-card rounded-xl p-4 space-y-2">
             <Label className="text-xs font-semibold text-foreground flex items-center gap-2">
-              <Pencil className="h-3.5 w-3.5 text-primary" />
+              <Pencil className="h-3 w-3 text-primary" />
               Orientações para a prova (opcional)
             </Label>
             <Textarea
@@ -729,7 +729,7 @@ function QuestionCard({
                     className="flex-1 h-9 text-sm"
                   />
                   <Button type="button" variant="outline" size="sm" onClick={handleAddTag} className="h-9">
-                    <Tag className="h-3.5 w-3.5 mr-1" /> Adicionar
+                    <Tag className="h-3 w-3 mr-1" /> Adicionar
                   </Button>
                 </div>
                 {q.tags && q.tags.length > 0 && (
@@ -755,7 +755,7 @@ function QuestionCard({
 
               <div className="flex justify-end">
                 <Button size="sm" onClick={onStopEdit} className="gap-1.5">
-                  <Save className="h-3.5 w-3.5" /> Concluir edição
+                  <Save className="h-3 w-3" /> Concluir edição
                 </Button>
               </div>
             </div>

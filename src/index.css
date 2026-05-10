@@ -383,8 +383,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: var(--page-break-fill, var(--page-pad-bottom, 38px));
-  bottom: var(--page-break-next-top, var(--page-pad-top, 38px));
+  top: var(--page-break-fill);
+  bottom: var(--page-break-next-top);
   background: hsl(0 0% 90%);
   z-index: -1;
 }

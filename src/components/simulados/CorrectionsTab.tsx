@@ -254,6 +254,30 @@ export default function CorrectionsTab({ simulados }: Props) {
     fetchResults();
   };
 
+  const downloadRanking = () => {
+    if (results.length === 0) return;
+    
+    const headers = ["Posição", "Aluno", "Nº Chamada", "Acertos", "Erros", "Nota %"];
+    const rows = results.map((r, i) => [
+      `${i + 1}º`,
+      r.student_name,
+      r.student_roll || "",
+      r.correct_count,
+      r.wrong_count,
+      `${r.score}%`
+    ]);
+    
+    const csvContent = [headers, ...rows].map(row => row.join(";")).join("\n");
+    const blob = new Blob(["\ufeff" + csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `ranking_${selectedSim?.title || "simulado"}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   // AI photo reading
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

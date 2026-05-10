@@ -472,19 +472,35 @@ export default function SimuladosPage() {
   );
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground font-display">Simulados</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            {isProfessor ? "Simulados atribuídos a você" : "Crie e gerencie simulados multidisciplinares"}
-          </p>
+    <div className="space-y-8 animate-fade-in pb-10">
+      {/* Modern Header - Same as DemandsPage */}
+      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg shadow-primary/20">
+        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
+        
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
+              <ClipboardList className="h-3.5 w-3.5" />
+              Gestão Acadêmica
+            </div>
+            <h1 className="text-3xl md:text-4xl font-extrabold font-display tracking-tight">Simulados</h1>
+            <p className="text-primary-foreground/80 max-w-md font-medium">
+              {isProfessor ? "Acompanhe os simulados multidisciplinares atribuídos a você." : "Crie e gerencie simulados multidisciplinares para suas turmas."}
+            </p>
+          </div>
+          
+          {isCoordinator && (
+            <Button 
+              onClick={() => setShowNew(true)} 
+              size="lg"
+              className="bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10 gap-2 font-bold h-12 px-6 rounded-2xl"
+            >
+              <Plus className="h-5 w-5" />
+              Novo Simulado
+            </Button>
+          )}
         </div>
-        {isCoordinator && (
-          <Button onClick={() => setShowNew(true)} className="gap-2">
-            <Plus className="h-4 w-4" /> Novo Simulado
-          </Button>
-        )}
       </div>
 
       {isCoordinator ? (

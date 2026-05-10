@@ -1,19 +1,16 @@
-import { Editor } from "@tiptap/react";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { showInvokeError, showInvokeSuccess } from "@/lib/invokeFunction";
 import { 
   saveExamContent, 
   getStandaloneExam, 
   saveStandaloneExamToDB 
 } from "@/data/examContentStore";
 import { DemandStatus } from "@/types";
+import { showInvokeSuccess } from "@/lib/invokeFunction";
 
 interface UseExamPersistenceOptions {
   demandId?: string;
   examId: string | null;
-  setExamId: (id: string | null) => void;
   content: string;
   setContent: (content: string) => void;
   setSavedContent: (content: string) => void;
@@ -31,7 +28,6 @@ interface UseExamPersistenceOptions {
 export function useExamPersistence({
   demandId,
   examId,
-  setExamId,
   content,
   setContent,
   setSavedContent,
@@ -109,7 +105,7 @@ export function useExamPersistence({
     }, 30000);
 
     return () => { if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current); };
-  }, [content, hasUnsavedChanges, examId, demandId, saveToDB, setSavedContent]);
+  }, [hasUnsavedChanges, examId, demandId, saveToDB, setSavedContent]);
 
   // Config persistence
   useEffect(() => {

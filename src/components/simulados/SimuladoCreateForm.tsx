@@ -277,43 +277,43 @@ export default function SimuladoCreateForm({ teachers, classGroups, dbSubjects, 
 
         {/* Preset + Add subject */}
         <div>
-          <div className="flex items-center justify-between mb-2">
-            <Label className="font-semibold">Adicionar Disciplina</Label>
-            <Button type="button" variant="outline" size="sm" className="gap-1.5 text-xs" onClick={loadPreset90}>
-              <FileDown className="h-3.5 w-3.5" /> Modelo Padrão (90 questões)
+          <div className="flex items-center justify-between mb-4">
+            <Label className="font-bold text-sm uppercase tracking-wider text-foreground/80">Adicionar Disciplina</Label>
+            <Button type="button" variant="outline" size="sm" className="gap-1.5 text-[10px] font-bold h-7 rounded-full border-primary/20 hover:bg-primary/5 transition-all uppercase tracking-tight" onClick={loadPreset90}>
+              <FileDown className="h-3.5 w-3.5" /> Modelo ENEM (90 questões)
             </Button>
           </div>
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="space-y-1 min-w-[180px] flex-1">
-              <Label className="text-xs text-muted-foreground">Disciplina</Label>
+          <div className="flex flex-wrap items-end gap-3 p-5 rounded-xl border border-dashed border-primary/30 bg-primary/5">
+            <div className="space-y-1.5 min-w-[180px] flex-1">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase ml-1">Disciplina</Label>
               <Select value={addSubjectName} onValueChange={setAddSubjectName}>
-                <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                <SelectTrigger className="bg-card border-border/60"><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>{dbSubjects.map((s) => <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div className="space-y-1 w-[100px]">
-              <Label className="text-xs text-muted-foreground">Questões</Label>
-              <Input type="number" min={1} value={addSubjectType === "discursiva" ? "1" : addSubjectCount} onChange={(e) => setAddSubjectCount(e.target.value)} disabled={addSubjectType === "discursiva"} />
+            <div className="space-y-1.5 w-[90px]">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase ml-1">Questões</Label>
+              <Input type="number" min={1} value={addSubjectType === "discursiva" ? "1" : addSubjectCount} onChange={(e) => setAddSubjectCount(e.target.value)} disabled={addSubjectType === "discursiva"} className="bg-card border-border/60" />
             </div>
-            <div className="space-y-1 min-w-[140px]">
-              <Label className="text-xs text-muted-foreground">Tipo</Label>
+            <div className="space-y-1.5 min-w-[130px]">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase ml-1">Tipo</Label>
               <Select value={addSubjectType} onValueChange={(v) => setAddSubjectType(v as any)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="bg-card border-border/60"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="objetiva">Objetiva</SelectItem>
                   <SelectItem value="discursiva">Discursiva</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1 min-w-[180px]">
-              <Label className="text-xs text-muted-foreground">Professor</Label>
+            <div className="space-y-1.5 min-w-[180px] flex-1">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase ml-1">Professor Responsável</Label>
               <Select value={addSubjectTeacher} onValueChange={setAddSubjectTeacher}>
-                <SelectTrigger><SelectValue placeholder="Vincular professor" /></SelectTrigger>
+                <SelectTrigger className="bg-card border-border/60"><SelectValue placeholder="Vincular professor" /></SelectTrigger>
                 <SelectContent>{teachers.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <Button type="button" onClick={addSubjectToNew} size="sm" className="gap-1">
-              <Plus className="h-3.5 w-3.5" /> Adicionar
+            <Button type="button" onClick={addSubjectToNew} size="sm" className="gap-1.5 h-10 font-bold rounded-lg px-4 shadow-sm transition-all hover:scale-105 active:scale-95">
+              <Plus className="h-4 w-4" /> Adicionar
             </Button>
           </div>
         </div>

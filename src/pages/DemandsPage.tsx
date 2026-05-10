@@ -52,6 +52,7 @@ import { getStandaloneExams, subscribeStandaloneExams, loadStandaloneExamsFromDB
 import { supabase } from "@/integrations/supabase/client";
 import { Checkbox } from "@/components/ui/checkbox";
 import { showInvokeError, showInvokeSuccess } from "@/lib/invokeFunction";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type ViewMode = "grid" | "list";
 type SortField = "deadline" | "createdAt" | "subjectName" | "teacherName" | "status";

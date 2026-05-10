@@ -208,10 +208,10 @@ export default function SimuladoCreateForm({ teachers, classGroups, dbSubjects, 
 
         {/* Format */}
         <div>
-          <Label className="mb-3 block font-semibold flex items-center gap-2">
-            <Settings2 className="h-4 w-4 text-primary" /> Formatação do Documento
+          <Label className="mb-3 block font-bold text-sm flex items-center gap-2 text-foreground/80 uppercase tracking-wider">
+            <Settings2 className="h-4 w-4 text-primary" /> Formatação e Estilo
           </Label>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-lg border border-border bg-muted/20">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-5 rounded-xl border border-border bg-muted/30">
             <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">Fonte</Label>
               <Select value={newFormat.fontFamily} onValueChange={(v) => updateFormat("fontFamily", v)}>

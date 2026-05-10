@@ -11,11 +11,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
-import { Loader2, UserPlus, Trophy, CheckCircle2, XCircle, Trash2, Camera, Upload, Users, Weight } from "lucide-react";
+import { 
+  Loader2, UserPlus, Trophy, CheckCircle2, XCircle, Trash2, Camera, Upload, 
+  Users, Weight, ChartBar, Info, Star, Search, PieChart, TrendingUp,
+  ArrowRight
+} from "lucide-react";
 import BatchCorrectionDialog from "./BatchCorrectionDialog";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface Student {
   id: string;

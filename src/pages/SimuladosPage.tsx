@@ -376,47 +376,61 @@ export default function SimuladosPage() {
 
       {/* List view */}
       {viewMode === "list" && results.length > 0 && (
-        <div className="rounded-lg border border-border overflow-hidden bg-card">
-          <div className="grid grid-cols-[1fr_120px_140px_100px] gap-2 px-4 py-2.5 bg-muted/50 text-xs font-medium text-muted-foreground border-b border-border">
-            <button className="flex items-center gap-1 hover:text-foreground text-left" onClick={() => toggleSort("title")}>
-              Título
-              {sortField === "title" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-            </button>
-            <span>Turmas</span>
-            <button className="flex items-center gap-1 hover:text-foreground text-left" onClick={() => toggleSort("deadline")}>
-              Prazo
-              {sortField === "deadline" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-            </button>
-            <button className="flex items-center gap-1 hover:text-foreground text-left" onClick={() => toggleSort("status")}>
-              Status
-              {sortField === "status" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-            </button>
-          </div>
+        <div className="space-y-2 flex-1 mt-4">
           {results.map((sim) => (
-            <button
+            <Card
               key={sim.id}
-              onClick={() => setExpandedId(expandedId === sim.id ? null : sim.id)}
-              className="grid grid-cols-[1fr_120px_140px_100px] gap-2 px-4 py-3 text-sm w-full text-left border-b border-border last:border-b-0 hover:bg-muted/30 transition-colors items-center"
+              className="shadow-sm hover:shadow-md transition-all duration-200 animate-fade-in border-none surface-elevated"
             >
-              <div className="min-w-0">
-                <span className="font-medium text-foreground truncate block">{sim.title}</span>
-                <span className="text-xs text-muted-foreground">{sim.subjects.length} disciplina(s)</span>
-              </div>
-              <span className="text-muted-foreground text-xs truncate">{sim.class_groups.join(", ")}</span>
-              <span className="flex items-center gap-1 text-muted-foreground">
-                <Clock className="h-3 w-3" />
-                {sim.deadline ? new Date(sim.deadline).toLocaleDateString("pt-BR") : "—"}
-              </span>
-              <Badge className={cn(
-                "text-xs",
-                sim.status === "draft" ? "bg-muted text-muted-foreground" :
-                sim.status === "sent" ? "bg-info/10 text-info" :
-                sim.status === "in_progress" ? "bg-warning/10 text-warning" :
-                "bg-success/10 text-success"
-              )}>
-                {statusLabels[sim.status]}
-              </Badge>
-            </button>
+              <CardContent className="p-4 flex items-center justify-between">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className={cn(
+                    "p-2.5 rounded-xl shrink-0",
+                    sim.status === "complete" ? "bg-emerald-500/10 text-emerald-600" : 
+                    sim.status === "in_progress" ? "bg-amber-500/10 text-amber-600" :
+                    "bg-blue-500/10 text-primary"
+                  )}>
+                    <ClipboardList className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="text-sm font-bold text-foreground truncate">{sim.title}</h3>
+                      <Badge className={cn(
+                        "text-[10px] font-bold px-2 py-0 h-4 uppercase",
+                        sim.status === "draft" ? "bg-muted text-muted-foreground" :
+                        sim.status === "sent" ? "bg-blue-100 text-blue-700" :
+                        sim.status === "in_progress" ? "bg-amber-100 text-amber-700" :
+                        "bg-emerald-100 text-emerald-700"
+                      )}>
+                        {statusLabels[sim.status]}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-3 text-[10px] font-bold text-muted-foreground uppercase tracking-tight">
+                      <span className="flex items-center gap-1">
+                        <LayoutGrid className="h-3 w-3" /> {sim.class_groups.join(", ")}
+                      </span>
+                      <span>•</span>
+                      <span>{sim.subjects.length} disciplinas</span>
+                      <span>•</span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        {sim.deadline ? new Date(sim.deadline).toLocaleDateString("pt-BR") : "—"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button 
+                    variant="secondary" 
+                    size="sm" 
+                    className="h-9 px-4 rounded-xl font-bold text-xs"
+                    onClick={() => setExpandedId(expandedId === sim.id ? null : sim.id)}
+                  >
+                    {expandedId === sim.id ? "Recolher" : "Detalhes"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}

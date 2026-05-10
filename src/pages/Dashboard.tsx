@@ -29,11 +29,11 @@ function DashStat({ label, value, icon: Icon, variant = "default", subtitle, onC
   subtitle?: string; onClick?: () => void;
 }) {
   const styles = {
-    default: { bg: "bg-card", icon: "bg-muted text-muted-foreground", accent: "" },
-    info: { bg: "bg-card", icon: "bg-info/10 text-info", accent: "border-l-4 border-l-info" },
-    warning: { bg: "bg-card", icon: "bg-warning/10 text-warning", accent: "border-l-4 border-l-warning" },
-    success: { bg: "bg-card", icon: "bg-success/10 text-success", accent: "border-l-4 border-l-success" },
-    danger: { bg: "bg-card", icon: "bg-destructive/10 text-destructive", accent: "border-l-4 border-l-destructive" },
+    default: { bg: "bg-white", icon: "bg-muted text-muted-foreground", accent: "" },
+    info: { bg: "bg-white", icon: "bg-info/10 text-info", accent: "border-l-4 border-l-info" },
+    warning: { bg: "bg-white", icon: "bg-warning/10 text-warning", accent: "border-l-4 border-l-warning" },
+    success: { bg: "bg-white", icon: "bg-success/10 text-success", accent: "border-l-4 border-l-success" },
+    danger: { bg: "bg-white", icon: "bg-destructive/10 text-destructive", accent: "border-l-4 border-l-destructive" },
   }[variant];
 
   return (

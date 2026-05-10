@@ -504,13 +504,13 @@ export default function SimuladosPage() {
         <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
         
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-              <ClipboardList className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
+              <ClipboardList className="h-3 w-3" />
               Gestão Acadêmica
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight">Simulados</h1>
+            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Simulados</h1>
             <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
               {isProfessor ? "Acompanhe os simulados multidisciplinares atribuídos a você." : "Crie e gerencie simulados multidisciplinares para suas turmas."}
             </p>
@@ -520,7 +520,7 @@ export default function SimuladosPage() {
             <Button 
               onClick={() => setShowNew(true)} 
               size="lg"
-              className="bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10 gap-2 font-bold h-12 px-6 rounded-2xl"
+              className="bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10 gap-2 font-bold h-11 md:h-12 px-5 md:px-6 rounded-2xl"
             >
               <Plus className="h-5 w-5" />
               Novo Simulado
@@ -532,9 +532,9 @@ export default function SimuladosPage() {
       {isCoordinator ? (
         <Tabs defaultValue="simulados" className="w-full">
           <TabsList className="mb-4">
-            <TabsTrigger value="simulados" className="gap-1.5"><ClipboardList className="h-3.5 w-3.5" />Simulados</TabsTrigger>
-            <TabsTrigger value="avulsos" className="gap-1.5"><FileText className="h-3.5 w-3.5" />Avulsos</TabsTrigger>
-            <TabsTrigger value="correcoes" className="gap-1.5"><Trophy className="h-3.5 w-3.5" />Correções</TabsTrigger>
+            <TabsTrigger value="simulados" className="gap-1.5"><ClipboardList className="h-3 w-3" />Simulados</TabsTrigger>
+            <TabsTrigger value="avulsos" className="gap-1.5"><FileText className="h-3 w-3" />Avulsos</TabsTrigger>
+            <TabsTrigger value="correcoes" className="gap-1.5"><Trophy className="h-3 w-3" />Correções</TabsTrigger>
           </TabsList>
           <TabsContent value="simulados">{renderSimuladosList()}</TabsContent>
           <TabsContent value="avulsos"><Suspense fallback={<div className="space-y-3">{[1,2,3].map(i=><div key={i} className="h-20 rounded-lg bg-muted animate-pulse"/>)}</div>}><StandaloneSimuladosTab /></Suspense></TabsContent>

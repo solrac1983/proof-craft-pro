@@ -185,13 +185,13 @@ export default function GradesPage() {
         <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
         
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-              <GraduationCap className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
+              <GraduationCap className="h-3 w-3" />
               Rendimento Escolar
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight">Notas</h1>
+            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Notas</h1>
             <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
               Lançamento e consulta de notas dos alunos para acompanhamento pedagógico.
             </p>

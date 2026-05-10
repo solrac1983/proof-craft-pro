@@ -267,13 +267,13 @@ export default function ApprovalsPage() {
         <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
         
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-              <Archive className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
+              <Archive className="h-3 w-3" />
               Gestão Acadêmica
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight">Arquivadas</h1>
+            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Arquivadas</h1>
             <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
               Provas e simulados aprovados ou finalizados e prontos para aplicação.
             </p>
@@ -390,7 +390,7 @@ export default function ApprovalsPage() {
 
               {hasActiveFilters && (
                 <Button variant="ghost" size="sm" onClick={clearFilters} className="h-11 px-4 text-xs gap-1 text-destructive hover:text-destructive hover:bg-destructive/5 rounded-xl font-bold uppercase tracking-wider">
-                  <X className="h-3.5 w-3.5" /> Limpar
+                  <X className="h-3 w-3" /> Limpar
                 </Button>
               )}
             </div>
@@ -475,7 +475,7 @@ export default function ApprovalsPage() {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleView(item)}>
-                            <Eye className="h-3.5 w-3.5" />
+                            <Eye className="h-3 w-3" />
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>Visualizar</TooltipContent>
@@ -485,7 +485,7 @@ export default function ApprovalsPage() {
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handlePrint(item.id)}>
-                                <Printer className="h-3.5 w-3.5" />
+                                <Printer className="h-3 w-3" />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Imprimir</TooltipContent>
@@ -493,7 +493,7 @@ export default function ApprovalsPage() {
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Button size="icon" className="h-8 w-8" onClick={() => handleGeneratePDF(item.id)}>
-                                <Download className="h-3.5 w-3.5" />
+                                <Download className="h-3 w-3" />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Gerar PDF</TooltipContent>
@@ -540,7 +540,7 @@ export default function ApprovalsPage() {
           <p className="text-sm text-muted-foreground mt-1">Quando provas forem aprovadas ou finalizadas, elas aparecerão aqui.</p>
           {hasActiveFilters && (
             <Button variant="outline" size="sm" onClick={clearFilters} className="mt-4 gap-1.5">
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3 w-3" />
               Limpar filtros
             </Button>
           )}

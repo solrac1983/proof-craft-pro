@@ -31,13 +31,13 @@ export default function ReportsPage() {
         <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
         
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-              <BarChart3 className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
+              <BarChart3 className="h-3 w-3" />
               Métricas e BI
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight">Relatórios & Análises</h1>
+            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Relatórios & Análises</h1>
             <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
               Painel completo de métricas, gráficos interativos e análise de desempenho institucional.
             </p>
@@ -47,12 +47,12 @@ export default function ReportsPage() {
 
       <Tabs defaultValue="visao-geral" className="w-full">
         <TabsList className="mb-4 flex-wrap h-auto gap-1">
-          <TabsTrigger value="visao-geral" className="gap-1.5"><PieChartIcon className="h-3.5 w-3.5" />Visão Geral</TabsTrigger>
-          <TabsTrigger value="avaliacoes" className="gap-1.5"><ClipboardList className="h-3.5 w-3.5" />Avaliações</TabsTrigger>
-          <TabsTrigger value="professores" className="gap-1.5"><Users className="h-3.5 w-3.5" />Professores</TabsTrigger>
-          <TabsTrigger value="disciplinas" className="gap-1.5"><BookOpen className="h-3.5 w-3.5" />Disciplinas</TabsTrigger>
-          <TabsTrigger value="timeline" className="gap-1.5"><Activity className="h-3.5 w-3.5" />Timeline</TabsTrigger>
-          <TabsTrigger value="desempenho" className="gap-1.5"><GraduationCap className="h-3.5 w-3.5" />Desempenho</TabsTrigger>
+          <TabsTrigger value="visao-geral" className="gap-1.5"><PieChartIcon className="h-3 w-3" />Visão Geral</TabsTrigger>
+          <TabsTrigger value="avaliacoes" className="gap-1.5"><ClipboardList className="h-3 w-3" />Avaliações</TabsTrigger>
+          <TabsTrigger value="professores" className="gap-1.5"><Users className="h-3 w-3" />Professores</TabsTrigger>
+          <TabsTrigger value="disciplinas" className="gap-1.5"><BookOpen className="h-3 w-3" />Disciplinas</TabsTrigger>
+          <TabsTrigger value="timeline" className="gap-1.5"><Activity className="h-3 w-3" />Timeline</TabsTrigger>
+          <TabsTrigger value="desempenho" className="gap-1.5"><GraduationCap className="h-3 w-3" />Desempenho</TabsTrigger>
         </TabsList>
 
         <TabsContent value="visao-geral"><OverviewReport stats={stats} demands={companyDemands} /></TabsContent>

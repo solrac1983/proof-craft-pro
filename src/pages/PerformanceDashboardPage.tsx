@@ -155,13 +155,13 @@ export default function PerformanceDashboardPage() {
         <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
         
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-              <BarChart3 className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
+              <BarChart3 className="h-3 w-3" />
               Análise de Dados
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight">Painel de Desempenho</h1>
+            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Painel de Desempenho</h1>
             <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
               Visão consolidada do desempenho acadêmico por turma, disciplina e aluno.
             </p>
@@ -403,7 +403,7 @@ export default function PerformanceDashboardPage() {
 
                   <div className="bg-card rounded-lg border p-3">
                     <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5 mb-1.5">
-                      <ClipboardList className="h-3.5 w-3.5 text-primary" />
+                      <ClipboardList className="h-3 w-3 text-primary" />
                       Resumo do Desempenho
                     </h4>
                     <p className="text-xs text-muted-foreground leading-relaxed">{parts.join(" ")}</p>
@@ -451,31 +451,31 @@ export default function PerformanceDashboardPage() {
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="flex-wrap h-auto gap-1 mb-1">
               <TabsTrigger value="visao-geral" className="text-xs gap-1.5">
-                <LayoutDashboard className="h-3.5 w-3.5" />
+                <LayoutDashboard className="h-3 w-3" />
                 <span className="hidden sm:inline">Visão Geral</span>
               </TabsTrigger>
               <TabsTrigger value="turmas" className="text-xs gap-1.5">
-                <Users className="h-3.5 w-3.5" />
+                <Users className="h-3 w-3" />
                 <span className="hidden sm:inline">Turmas</span>
               </TabsTrigger>
               <TabsTrigger value="disciplinas" className="text-xs gap-1.5">
-                <BookOpen className="h-3.5 w-3.5" />
+                <BookOpen className="h-3 w-3" />
                 <span className="hidden sm:inline">Disciplinas</span>
               </TabsTrigger>
               <TabsTrigger value="alunos" className="text-xs gap-1.5">
-                <Activity className="h-3.5 w-3.5" />
+                <Activity className="h-3 w-3" />
                 <span className="hidden sm:inline">Alunos</span>
               </TabsTrigger>
               <TabsTrigger value="bncc" className="text-xs gap-1.5">
-                <Compass className="h-3.5 w-3.5" />
+                <Compass className="h-3 w-3" />
                 <span className="hidden sm:inline">BNCC</span>
               </TabsTrigger>
               <TabsTrigger value="competencias" className="text-xs gap-1.5">
-                <Grid3X3 className="h-3.5 w-3.5" />
+                <Grid3X3 className="h-3 w-3" />
                 <span className="hidden sm:inline">Competências</span>
               </TabsTrigger>
               <TabsTrigger value="feedback" className="text-xs gap-1.5">
-                <MessageSquare className="h-3.5 w-3.5" />
+                <MessageSquare className="h-3 w-3" />
                 <span className="hidden sm:inline">Feedback</span>
               </TabsTrigger>
             </TabsList>

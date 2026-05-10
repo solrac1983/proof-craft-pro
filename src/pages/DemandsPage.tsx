@@ -38,6 +38,7 @@ import {
   ClipboardList,
   Pencil,
   Trash2,
+  Timer,
 } from "lucide-react";
 import { getExamContent } from "@/data/examContentStore";
 import { useState, useMemo, useEffect, useCallback } from "react";
@@ -258,140 +259,167 @@ export default function DemandsPage() {
   if (demandsLoading) return <CardGridSkeleton cards={4} />;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground font-display">Avaliações</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Gerencie todas as avaliações de provas
-          </p>
-        </div>
-        <Button onClick={() => navigate(role === "professor" ? "/provas/editor" : "/demandas/nova")} className="gap-2">
-          <Plus className="h-4 w-4" />
-          Nova Avaliação
-        </Button>
-      </div>
-
-      {/* Quick stats */}
-      <div className="flex flex-wrap gap-3">
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-          <span className="font-semibold text-foreground">{activeDemands.length}</span>
-          <span className="text-muted-foreground">Total</span>
-        </div>
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-          <span className="font-semibold text-foreground">{pendingCount}</span>
-          <span className="text-muted-foreground">Pendentes</span>
-        </div>
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-          <span className="font-semibold text-foreground">{inProgressCount}</span>
-          <span className="text-muted-foreground">Em andamento</span>
-        </div>
-        {overdueCount > 0 && (
-          <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm">
-            <span className="font-semibold text-destructive">{overdueCount}</span>
-            <span className="text-destructive/80">Atrasadas</span>
+    <div className="space-y-8 pb-10">
+      {/* Header with Background Decorative Element */}
+      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg shadow-primary/20">
+        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
+        
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
+              <ClipboardList className="h-3.5 w-3.5" />
+              Gestão Acadêmica
+            </div>
+            <h1 className="text-3xl md:text-4xl font-extrabold font-display tracking-tight">Avaliações</h1>
+            <p className="text-primary-foreground/80 max-w-md font-medium">
+              Gerencie e acompanhe o fluxo de elaboração das provas e avaliações escolares.
+            </p>
           </div>
-        )}
-      </div>
-
-      {/* Toolbar */}
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Search */}
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Buscar professor, disciplina ou turma..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
-            />
-          </div>
-
-          {/* Exam type filter */}
-          <Select value={examTypeFilter} onValueChange={(v) => setExamTypeFilter(v as ExamType | "all")}>
-            <SelectTrigger className="w-[160px]">
-              <SlidersHorizontal className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {examTypeFilters.map((f) => (
-                <SelectItem key={f.value} value={f.value}>
-                  {f.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {/* Sort */}
-          <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
-            <SelectTrigger className="w-[140px]">
-              <ArrowUpDown className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {sortOptions.map((s) => (
-                <SelectItem key={s.value} value={s.value}>
-                  {s.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
-            title={sortDir === "asc" ? "Crescente" : "Decrescente"}
+          
+          <Button 
+            onClick={() => navigate(role === "professor" ? "/provas/editor" : "/demandas/nova")} 
+            size="lg"
+            className="bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10 gap-2 font-bold h-12 px-6 rounded-2xl"
           >
-            {sortDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+            <Plus className="h-5 w-5" />
+            Nova Avaliação
           </Button>
+        </div>
+      </div>
 
-          {/* View toggle */}
-          <div className="flex rounded-md border border-border overflow-hidden ml-auto">
-            <button
-              onClick={() => setViewMode("grid")}
-              className={cn(
-                "p-2 transition-colors",
-                viewMode === "grid"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:bg-secondary"
-              )}
-            >
-              <LayoutGrid className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setViewMode("list")}
-              className={cn(
-                "p-2 transition-colors",
-                viewMode === "list"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:bg-secondary"
-              )}
-            >
-              <List className="h-4 w-4" />
-            </button>
+      {/* Quick stats with modern cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {[
+          { label: "Total", value: activeDemands.length, icon: ClipboardList, color: "bg-blue-500", light: "bg-blue-500/10", text: "text-blue-600" },
+          { label: "Pendentes", value: pendingCount, icon: Clock, color: "bg-amber-500", light: "bg-amber-500/10", text: "text-amber-600" },
+          { label: "Em andamento", value: inProgressCount, icon: Pencil, color: "bg-indigo-500", light: "bg-indigo-500/10", text: "text-indigo-600" },
+          { label: "Atrasadas", value: overdueCount, icon: Timer, color: "bg-destructive", light: "bg-destructive/10", text: "text-destructive", hidden: overdueCount === 0 },
+        ].filter(s => !s.hidden).map((stat, i) => (
+          <div key={i} className="surface-elevated p-4 flex items-center gap-4 animate-fade-in border-none" style={{ animationDelay: `${i * 100}ms` }}>
+            <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center shrink-0", stat.light)}>
+              <stat.icon className={cn("h-6 w-6", stat.text)} />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-tight">{stat.label}</p>
+              <h4 className="text-2xl font-black text-foreground">{stat.value}</h4>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Toolbar - More organized */}
+      <div className="surface-elevated p-5 space-y-5 border-none shadow-md">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3 flex-1">
+            {/* Search */}
+            <div className="relative w-full md:w-80">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar disciplina, professor ou turma..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10 h-11 bg-secondary/50 border-none focus-visible:ring-primary/20 rounded-xl font-medium"
+              />
+            </div>
+
+            {/* Exam type filter */}
+            <Select value={examTypeFilter} onValueChange={(v) => setExamTypeFilter(v as ExamType | "all")}>
+              <SelectTrigger className="w-full md:w-[180px] h-11 bg-secondary/50 border-none rounded-xl font-medium">
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
+                  <SelectValue placeholder="Tipo" />
+                </div>
+              </SelectTrigger>
+              <SelectContent className="rounded-xl border-none shadow-xl">
+                {examTypeFilters.map((f) => (
+                  <SelectItem key={f.value} value={f.value} className="rounded-lg">
+                    {f.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Sort */}
+            <div className="flex items-center gap-2">
+              <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
+                <SelectTrigger className="w-full md:w-[150px] h-11 bg-secondary/50 border-none rounded-xl font-medium">
+                  <div className="flex items-center gap-2">
+                    <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+                    <SelectValue placeholder="Ordenar" />
+                  </div>
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border-none shadow-xl">
+                  {sortOptions.map((s) => (
+                    <SelectItem key={s.value} value={s.value} className="rounded-lg">
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Button
+                variant="secondary"
+                size="icon"
+                className="h-11 w-11 rounded-xl bg-secondary/50 hover:bg-secondary/80"
+                onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+                title={sortDir === "asc" ? "Crescente" : "Decrescente"}
+              >
+                {sortDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-end">
+            <span className="text-xs font-bold text-muted-foreground uppercase mr-2">Visualização</span>
+            <div className="flex p-1 bg-secondary/50 rounded-xl">
+              <button
+                onClick={() => setViewMode("grid")}
+                className={cn(
+                  "p-2 rounded-lg transition-all",
+                  viewMode === "grid"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => setViewMode("list")}
+                className={cn(
+                  "p-2 rounded-lg transition-all",
+                  viewMode === "list"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <List className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Status pills */}
-        <div className="flex flex-wrap gap-1.5">
+        {/* Status pills - more refined */}
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
+          <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mr-2">Filtrar Status</span>
           {statusFilters.map((sf) => (
             <button
               key={sf.value}
               onClick={() => setStatusFilter(sf.value)}
               className={cn(
-                "px-3 py-1.5 rounded-full text-xs font-medium transition-colors",
+                "px-4 py-2 rounded-xl text-xs font-bold transition-all border-2",
                 statusFilter === sf.value
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                  ? "bg-primary border-primary text-white shadow-md shadow-primary/20 scale-105"
+                  : "bg-transparent border-transparent text-muted-foreground hover:bg-secondary/80"
               )}
             >
               {sf.label}
               {sf.value !== "all" && (
-                <span className="ml-1 opacity-70">
-                ({activeDemands.filter((d) => d.status === sf.value).length})
+                <span className={cn(
+                  "ml-2 px-1.5 py-0.5 rounded-md text-[10px]",
+                  statusFilter === sf.value ? "bg-white/20" : "bg-secondary text-secondary-foreground"
+                )}>
+                  {activeDemands.filter((d) => d.status === sf.value).length}
                 </span>
               )}
             </button>
@@ -400,24 +428,35 @@ export default function DemandsPage() {
       </div>
 
       {/* Results count */}
-      <p className="text-xs text-muted-foreground">
-        {results.length} {results.length === 1 ? "avaliação encontrada" : "avaliações encontradas"}
-      </p>
+      <div className="flex items-center gap-2">
+        <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+        <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
+          {results.length} {results.length === 1 ? "avaliação encontrada" : "avaliações encontradas"}
+        </p>
+      </div>
 
       {/* Empty state */}
       {results.length === 0 && standaloneExams.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <ClipboardList className="h-12 w-12 text-muted-foreground/40 mb-3" />
-          <p className="text-muted-foreground">Nenhuma avaliação encontrada.</p>
-          <Button variant="outline" className="mt-4 gap-2" onClick={() => navigate(role === "professor" ? "/provas/editor" : "/demandas/nova")}>
-            <Plus className="h-4 w-4" /> Criar avaliação
+        <div className="surface-elevated flex flex-col items-center justify-center py-20 text-center border-none shadow-sm animate-in fade-in zoom-in duration-300">
+          <div className="h-20 w-20 rounded-full bg-secondary/50 flex items-center justify-center mb-6">
+            <ClipboardList className="h-10 w-10 text-muted-foreground/40" />
+          </div>
+          <h3 className="text-xl font-bold text-foreground mb-2">Tudo pronto por aqui!</h3>
+          <p className="text-muted-foreground max-w-xs mx-auto mb-8 font-medium">
+            Nenhuma avaliação pendente para os filtros selecionados. Que tal criar uma nova?
+          </p>
+          <Button 
+            className="rounded-2xl h-12 px-8 font-bold shadow-lg shadow-primary/20 gap-2" 
+            onClick={() => navigate(role === "professor" ? "/provas/editor" : "/demandas/nova")}
+          >
+            <Plus className="h-5 w-5" /> Começar Agora
           </Button>
         </div>
       )}
 
       {/* Grid view */}
       {viewMode === "grid" && results.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {results.map((demand) => (
             <DemandCard
               key={demand.id}
@@ -428,151 +467,191 @@ export default function DemandsPage() {
         </div>
       )}
 
-      {/* List view */}
-      {viewMode === "list" && (
-        <div className="rounded-lg border border-border overflow-hidden bg-card">
-          <div className="grid grid-cols-[1fr_120px_140px_120px_100px] gap-2 px-4 py-2.5 bg-muted/50 text-xs font-medium text-muted-foreground border-b border-border">
-            <button className="flex items-center gap-1 hover:text-foreground text-left" onClick={() => toggleSort("subjectName")}>
-              Disciplina
-              {sortField === "subjectName" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-            </button>
-            <button className="flex items-center gap-1 hover:text-foreground text-left" onClick={() => toggleSort("teacherName")}>
-              Professor
-              {sortField === "teacherName" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-            </button>
-            <button className="flex items-center gap-1 hover:text-foreground text-left" onClick={() => toggleSort("deadline")}>
-              Prazo
-              {sortField === "deadline" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-            </button>
-            <span>Tipo</span>
-            <button className="flex items-center gap-1 hover:text-foreground text-left" onClick={() => toggleSort("status")}>
-              Status
-              {sortField === "status" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-            </button>
+      {viewMode === "list" && results.length > 0 && (
+        <div className="surface-elevated overflow-hidden border-none shadow-md">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-secondary/30 text-[10px] font-black text-muted-foreground uppercase tracking-widest border-b border-border/50">
+                  <th className="px-6 py-4">
+                    <button className="flex items-center gap-2 hover:text-primary transition-colors" onClick={() => toggleSort("subjectName")}>
+                      Disciplina
+                      {sortField === "subjectName" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
+                    </button>
+                  </th>
+                  <th className="px-6 py-4">
+                    <button className="flex items-center gap-2 hover:text-primary transition-colors" onClick={() => toggleSort("teacherName")}>
+                      Professor
+                      {sortField === "teacherName" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
+                    </button>
+                  </th>
+                  <th className="px-6 py-4">
+                    <button className="flex items-center gap-2 hover:text-primary transition-colors" onClick={() => toggleSort("deadline")}>
+                      Prazo
+                      {sortField === "deadline" && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
+                    </button>
+                  </th>
+                  <th className="px-6 py-4">Tipo</th>
+                  <th className="px-6 py-4 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/30">
+                {results.map((demand) => {
+                  const overdue = isOverdue(demand.deadline, demand.status);
+                  return (
+                    <tr
+                      key={demand.id}
+                      onClick={() => navigate(`/demandas/${demand.id}`)}
+                      className="group hover:bg-primary/5 transition-colors cursor-pointer"
+                    >
+                      <td className="px-6 py-4">
+                        <div className="flex flex-col">
+                          <span className="font-bold text-foreground group-hover:text-primary transition-colors">{demand.subjectName}</span>
+                          <span className="text-xs text-muted-foreground font-medium">{demand.classGroups.join(", ")}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-2">
+                          <div className="h-7 w-7 rounded-full bg-secondary flex items-center justify-center text-[10px] font-bold">
+                            {demand.teacherName.charAt(0)}
+                          </div>
+                          <span className="text-sm font-semibold text-foreground">{demand.teacherName}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className={cn(
+                          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold",
+                          overdue ? "bg-destructive/10 text-destructive" : "bg-info/10 text-info"
+                        )}>
+                          <Clock className="h-3.5 w-3.5" />
+                          {new Date(demand.deadline).toLocaleDateString("pt-BR")}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-xs font-bold text-muted-foreground">
+                        {examTypeLabels[demand.examType]}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <StatusBadge status={demand.status} className="px-3 py-1 font-bold" />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-          {results.map((demand) => {
-            const overdue = isOverdue(demand.deadline, demand.status);
-            return (
-              <button
-                key={demand.id}
-                onClick={() => navigate(`/demandas/${demand.id}`)}
-                className="grid grid-cols-[1fr_120px_140px_120px_100px] gap-2 px-4 py-3 text-sm w-full text-left border-b border-border last:border-b-0 hover:bg-muted/30 transition-colors items-center"
-              >
-                <div className="min-w-0">
-                  <span className="font-medium text-foreground truncate block">{demand.subjectName}</span>
-                  <span className="text-xs text-muted-foreground">{demand.classGroups.join(", ")}</span>
-                </div>
-                <span className="text-muted-foreground truncate">{demand.teacherName}</span>
-                <span className={cn("flex items-center gap-1", overdue && "text-destructive font-medium")}>
-                  <Clock className="h-3 w-3" />
-                  {new Date(demand.deadline).toLocaleDateString("pt-BR")}
-                  {overdue && " ⚠"}
-                </span>
-                <span className="text-muted-foreground text-xs">{examTypeLabels[demand.examType]}</span>
-                <StatusBadge status={demand.status} />
-              </button>
-            );
-          })}
         </div>
       )}
 
-      {/* Standalone professor exams — bottom */}
+      {/* Standalone professor exams — Modern Section */}
       {standaloneExams.length > 0 && (
-        <>
-          <div className="flex items-center justify-between mt-4">
-            <h3 className="text-sm font-semibold text-muted-foreground">Avaliações Avulsas</h3>
+        <div className="space-y-6 pt-10 border-t border-border/50">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-2xl bg-accent/10 flex items-center justify-center">
+                <FileText className="h-5 w-5 text-accent" />
+              </div>
+              <div>
+                <h3 className="text-xl font-extrabold text-foreground">Avaliações Avulsas</h3>
+                <p className="text-sm text-muted-foreground font-medium">Modelos criados sem demanda prévia</p>
+              </div>
+            </div>
+            
             <div className="flex items-center gap-2">
               <Button
-                variant="ghost"
+                variant="secondary"
                 size="sm"
-                className="text-xs gap-1.5"
+                className="text-xs font-bold gap-2 rounded-xl h-10 px-4 bg-secondary/50"
                 onClick={toggleSelectAll}
               >
                 <Checkbox
                   checked={selectedExams.size === standaloneExams.length && standaloneExams.length > 0}
-                  className="pointer-events-none"
+                  className="pointer-events-none rounded-md"
                 />
-                {selectedExams.size === standaloneExams.length ? "Desmarcar todas" : "Selecionar todas"}
+                {selectedExams.size === standaloneExams.length ? "Desmarcar tudo" : "Selecionar tudo"}
               </Button>
               {selectedExams.size > 0 && (
                 <Button
                   variant="destructive"
                   size="sm"
-                  className="gap-1.5 text-xs"
+                  className="gap-2 text-xs font-bold rounded-xl h-10 px-4 shadow-lg shadow-destructive/20 animate-in slide-in-from-right-2"
                   onClick={() => setShowBulkDeleteDialog(true)}
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Excluir {selectedExams.size} selecionada{selectedExams.size > 1 ? "s" : ""}
+                  <Trash2 className="h-4 w-4" />
+                  Excluir {selectedExams.size}
                 </Button>
               )}
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {standaloneExams.map((exam) => (
               <div
                 key={exam.id}
                 className={cn(
-                  "rounded-lg border bg-card p-4 hover:shadow-md transition-all",
-                  selectedExams.has(exam.id) ? "border-primary ring-1 ring-primary/30" : "border-border hover:border-primary/30"
+                  "surface-elevated overflow-hidden border-none shadow-sm transition-all hover:shadow-lg hover:translate-y-[-2px] group relative",
+                  selectedExams.has(exam.id) ? "ring-2 ring-primary bg-primary/5" : ""
                 )}
               >
-                <div className="flex items-start gap-3">
+                <div className="absolute top-4 left-4 z-10">
                   <Checkbox
                     checked={selectedExams.has(exam.id)}
                     onCheckedChange={() => toggleExamSelection(exam.id)}
-                    className="mt-1 shrink-0"
+                    className="rounded-md h-5 w-5 bg-white/80 backdrop-blur-sm"
                     onClick={(e) => e.stopPropagation()}
                   />
-                  <button
-                    onClick={() => navigate(`/provas/editor/${exam.id}`)}
-                    className="w-full text-left flex-1 min-w-0"
-                  >
-                    <div className="flex items-center gap-2 mb-1">
-                      <FileText className="h-4 w-4 text-primary" />
-                      <span className="font-medium text-foreground text-sm">{exam.title}</span>
-                      <span className="inline-flex items-center rounded-full bg-accent text-accent-foreground px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
-                        Avulsa
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <StatusBadge status={exam.status as DemandStatus} />
-                      <span>Criada em {new Date(exam.createdAt).toLocaleDateString("pt-BR")}</span>
-                    </div>
-                  </button>
                 </div>
-                <div className="flex items-center justify-end gap-2 mt-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5 text-xs"
-                    onClick={(e) => { e.stopPropagation(); navigate(`/provas/editor/${exam.id}`); }}
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                    Editar
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30"
-                    onClick={(e) => { e.stopPropagation(); setDeleteExamId(exam.id); }}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Excluir
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5 text-xs"
-                    onClick={(e) => handlePrintExam(e, exam.id, exam.title)}
-                  >
-                    <Printer className="h-3.5 w-3.5" />
-                    Imprimir
-                  </Button>
+
+                <div className="p-5 pt-12">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="px-2 py-0.5 rounded-md bg-accent/10 text-accent text-[10px] font-black uppercase tracking-widest">
+                      Avulsa
+                    </div>
+                    <StatusBadge status={exam.status as DemandStatus} className="px-2 py-0.5 border-none shadow-none font-bold" />
+                  </div>
+                  
+                  <h4 className="text-lg font-bold text-foreground mb-4 group-hover:text-primary transition-colors line-clamp-2 min-h-[3.5rem]">
+                    {exam.title}
+                  </h4>
+                  
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium mb-6">
+                    <Calendar className="h-3.5 w-3.5" />
+                    Criada em {new Date(exam.createdAt).toLocaleDateString("pt-BR")}
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="gap-1.5 text-[10px] font-bold rounded-xl bg-secondary/80 hover:bg-primary hover:text-white transition-all h-9"
+                      onClick={(e) => { e.stopPropagation(); navigate(`/provas/editor/${exam.id}`); }}
+                    >
+                      <Pencil className="h-3 w-3" />
+                      Editar
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="gap-1.5 text-[10px] font-bold rounded-xl bg-secondary/80 hover:bg-primary hover:text-white transition-all h-9"
+                      onClick={(e) => handlePrintExam(e, exam.id, exam.title)}
+                    >
+                      <Printer className="h-3 w-3" />
+                      Imprimir
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="gap-1.5 text-[10px] font-bold rounded-xl bg-secondary/80 hover:bg-destructive hover:text-white transition-all h-9"
+                      onClick={(e) => { e.stopPropagation(); setDeleteExamId(exam.id); }}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      Excluir
+                    </Button>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
-        </>
+        </div>
       )}
 
 

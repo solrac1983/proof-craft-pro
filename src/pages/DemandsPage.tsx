@@ -428,24 +428,35 @@ export default function DemandsPage() {
       </div>
 
       {/* Results count */}
-      <p className="text-xs text-muted-foreground">
-        {results.length} {results.length === 1 ? "avaliação encontrada" : "avaliações encontradas"}
-      </p>
+      <div className="flex items-center gap-2">
+        <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+        <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
+          {results.length} {results.length === 1 ? "avaliação encontrada" : "avaliações encontradas"}
+        </p>
+      </div>
 
       {/* Empty state */}
       {results.length === 0 && standaloneExams.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <ClipboardList className="h-12 w-12 text-muted-foreground/40 mb-3" />
-          <p className="text-muted-foreground">Nenhuma avaliação encontrada.</p>
-          <Button variant="outline" className="mt-4 gap-2" onClick={() => navigate(role === "professor" ? "/provas/editor" : "/demandas/nova")}>
-            <Plus className="h-4 w-4" /> Criar avaliação
+        <div className="surface-elevated flex flex-col items-center justify-center py-20 text-center border-none shadow-sm animate-in fade-in zoom-in duration-300">
+          <div className="h-20 w-20 rounded-full bg-secondary/50 flex items-center justify-center mb-6">
+            <ClipboardList className="h-10 w-10 text-muted-foreground/40" />
+          </div>
+          <h3 className="text-xl font-bold text-foreground mb-2">Tudo pronto por aqui!</h3>
+          <p className="text-muted-foreground max-w-xs mx-auto mb-8 font-medium">
+            Nenhuma avaliação pendente para os filtros selecionados. Que tal criar uma nova?
+          </p>
+          <Button 
+            className="rounded-2xl h-12 px-8 font-bold shadow-lg shadow-primary/20 gap-2" 
+            onClick={() => navigate(role === "professor" ? "/provas/editor" : "/demandas/nova")}
+          >
+            <Plus className="h-5 w-5" /> Começar Agora
           </Button>
         </div>
       )}
 
       {/* Grid view */}
       {viewMode === "grid" && results.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {results.map((demand) => (
             <DemandCard
               key={demand.id}

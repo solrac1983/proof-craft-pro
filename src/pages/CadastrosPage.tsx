@@ -18,23 +18,26 @@ export default function CadastrosPage() {
   if (loading) return <TablePageSkeleton rows={6} />;
 
   return (
-    <div className="space-y-4 animate-fade-in">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground font-display flex items-center gap-2">
-            <ClipboardList className="h-6 w-6 text-primary" />
-            Cadastros
-          </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Gerencie turmas, disciplinas, séries, segmentos, turnos e professores
-          </p>
-        </div>
-
-        {isSuperAdmin && (
-          <div className="flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-muted-foreground" />
+    <div className="space-y-8 animate-fade-in">
+      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-5 text-primary-foreground shadow-lg shadow-primary/20">
+        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
+        
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
+              <Shield className="h-3.5 w-3.5" />
+              Administração Geral
+            </div>
+            <h1 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight">Cadastros</h1>
+            <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
+              Gerencie turmas, disciplinas, séries, segmentos, turnos, professores e alunos.
+            </p>
+          </div>
+          
+          {isSuperAdmin && (
             <Select value={selectedCompanyId || "none"} onValueChange={(v) => setSelectedCompanyId(v === "none" ? "" : v)}>
-              <SelectTrigger className="w-[260px]">
+              <SelectTrigger className="w-[260px] bg-white text-primary border-none shadow-md">
                 <SelectValue placeholder="Selecione uma empresa" />
               </SelectTrigger>
               <SelectContent>
@@ -44,8 +47,8 @@ export default function CadastrosPage() {
                 ))}
               </SelectContent>
             </Select>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {noCompany ? (

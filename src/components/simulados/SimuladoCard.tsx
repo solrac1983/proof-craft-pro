@@ -4,10 +4,11 @@ import { Card } from "@/components/ui/card";
 import {
   FileText, ChevronDown, ChevronUp, MessageSquare, FileEdit, Eye,
   CheckCircle2, Printer, FileSpreadsheet, ClipboardList, Pencil, Trash2,
-  RotateCcw, Flag,
+  RotateCcw, Flag, LayoutGrid, Clock,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Simulado, SimuladoSubject } from "@/hooks/useSimulados";
+import { cn } from "@/lib/utils";
 import {
   statusColors, statusLabels, subjectStatusColors, subjectStatusLabels,
   buildRanges, totalQuestions,

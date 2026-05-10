@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { examTypeLabels } from "@/data/constants";
 import { Demand } from "@/types";
 import { useAuth } from "@/hooks/useAuth";

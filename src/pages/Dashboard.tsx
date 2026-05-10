@@ -229,7 +229,7 @@ export default function Dashboard() {
         <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
         
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 text-center md:text-left">
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
               <LayoutGrid className="h-3 w-3" />
@@ -238,7 +238,7 @@ export default function Dashboard() {
             <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight leading-tight">
               {greeting}, {firstName} 👋
             </h1>
-            <div className="text-primary-foreground/80 max-w-md text-xs font-medium mx-auto md:mx-0">
+            <div className="text-primary-foreground/80 max-w-md text-xs font-medium">
               {isProfessor ? (
                 <p>
                   Você tem <span className="text-white font-bold">{pending} avaliação(ões)</span> para elaborar
@@ -258,26 +258,35 @@ export default function Dashboard() {
               )}
             </div>
           </div>
-        </div>
-      </div>
-            {/* Professor subjects badges */}
-            {isProfessor && professorData?.subjects && professorData.subjects.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 mt-2.5">
-                {professorData.subjects.map(s => <SubjectTag key={s} name={s} />)}
-              </div>
-            )}
-          </div>
+          
           <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-            <Button onClick={() => navigate(isProfessor ? "/provas/editor" : "/demandas/nova")} className="gap-2 shadow-sm">
-              <Plus className="h-4 w-4" />
+            <Button 
+              onClick={() => navigate(isProfessor ? "/provas/editor" : "/demandas/nova")} 
+              variant="secondary"
+              className="gap-2 shadow-md bg-white text-primary hover:bg-white/90 font-bold h-11 md:h-12 px-5 md:px-6 rounded-2xl w-full sm:w-auto"
+            >
+              <Plus className="h-4 md:h-5 w-4 md:w-5" />
               {isProfessor ? "Nova Prova" : "Nova Avaliação"}
             </Button>
             {isProfessor && (
-              <Button variant="outline" onClick={() => navigate("/banco-questoes")} className="gap-2">
-                <Library className="h-4 w-4" />
+              <Button 
+                variant="secondary"
+                onClick={() => navigate("/banco-questoes")} 
+                className="gap-2 shadow-md bg-white/20 backdrop-blur-md text-white border-white/20 hover:bg-white/30 font-bold h-11 md:h-12 px-5 md:px-6 rounded-2xl w-full sm:w-auto"
+              >
+                <Library className="h-4 md:h-5 w-4 md:w-5" />
                 Banco de Questões
               </Button>
             )}
+          </div>
+        </div>
+        
+        {isProfessor && professorData?.subjects && professorData.subjects.length > 0 && (
+          <div className="relative mt-4 flex flex-wrap gap-1.5 pb-1">
+            {professorData.subjects.map(s => <SubjectTag key={s} name={s} />)}
+          </div>
+        )}
+      </div>
           </div>
         </div>
       </div>

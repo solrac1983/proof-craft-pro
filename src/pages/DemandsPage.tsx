@@ -260,7 +260,6 @@ export default function DemandsPage() {
 
   return (
     <div className="space-y-8 pb-10">
-      {/* Header with Background Decorative Element */}
       <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg shadow-primary/20">
         <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />

@@ -52,6 +52,7 @@ import { getStandaloneExams, subscribeStandaloneExams, loadStandaloneExamsFromDB
 import { supabase } from "@/integrations/supabase/client";
 import { Checkbox } from "@/components/ui/checkbox";
 import { showInvokeError, showInvokeSuccess } from "@/lib/invokeFunction";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type ViewMode = "grid" | "list";
 type SortField = "deadline" | "createdAt" | "subjectName" | "teacherName" | "status";
@@ -259,33 +260,23 @@ export default function DemandsPage() {
   if (demandsLoading) return <CardGridSkeleton cards={4} />;
 
   return (
-    <div className="space-y-8 pb-10">
-      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-5 text-primary-foreground shadow-lg shadow-primary/20">
-        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
-        
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
-              <ClipboardList className="h-3 w-3" />
-              Gestão Acadêmica
-            </div>
-            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Avaliações</h1>
-            <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
-              Gerencie e acompanhe o fluxo de elaboração das provas e avaliações escolares.
-            </p>
-          </div>
-
+    <div className="space-y-6 pb-10">
+      <PageHeader
+        title="Avaliações"
+        badge="Gestão Acadêmica"
+        icon={ClipboardList}
+        description="Gerencie e acompanhe o fluxo de elaboração das provas e avaliações escolares."
+        actions={
           <Button 
             onClick={() => navigate(role === "professor" ? "/provas/editor" : "/demandas/nova")} 
             size="lg"
-            className="bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10 gap-2 font-bold h-11 md:h-12 px-5 md:px-6 rounded-2xl"
+            className="bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10 gap-2 font-bold h-10 md:h-11 px-5 rounded-2xl"
           >
             <Plus className="h-5 w-5" />
             Nova Avaliação
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[

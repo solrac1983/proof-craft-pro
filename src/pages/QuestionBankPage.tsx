@@ -53,6 +53,7 @@ import {
 import type { GeneratedQuestion } from "@/pages/AIQuestionGeneratorPage";
 import { supabase } from "@/integrations/supabase/client";
 import { showInvokeError, showInvokeSuccess } from "@/lib/invokeFunction";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 const difficultyLabels: Record<string, string> = {
   facil: "Fácil",
@@ -290,28 +291,18 @@ export default function QuestionBankPage() {
   }, [filtered]);
 
   return (
-    <div className="space-y-8 animate-fade-in pb-20">
-      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-5 text-primary-foreground shadow-lg shadow-primary/20">
-        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
-        
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
-              <Database className="h-3 w-3" />
-              Acervo de Conteúdo
-            </div>
-            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Banco de Questões</h1>
-            <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
-              Gerencie, pesquise e reutilize questões — {filtered.length} questão(ões) encontrada(s).
-            </p>
-          </div>
-          
+    <div className="space-y-6 animate-fade-in pb-20">
+      <PageHeader
+        title="Banco de Questões"
+        badge="Acervo de Conteúdo"
+        icon={Database}
+        description={`Gerencie, pesquise e reutilize questões — ${filtered.length} questão(ões) encontrada(s).`}
+        actions={
           <div className="flex flex-wrap gap-2">
             <Button 
               variant="secondary"
               onClick={() => navigate("/ai-questoes?return=/banco-questoes")} 
-              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90"
+              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90 h-10 rounded-xl"
             >
               <Sparkles className="h-4 w-4" />
               Gerar com IA
@@ -319,14 +310,14 @@ export default function QuestionBankPage() {
             <Button 
               variant="secondary"
               onClick={openNew} 
-              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90"
+              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90 h-10 rounded-xl"
             >
               <Plus className="h-4 w-4" />
               Nova Questão
             </Button>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Search + Filters */}
       <div className="glass-card rounded-lg p-4 space-y-3">

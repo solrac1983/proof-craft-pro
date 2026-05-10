@@ -29,29 +29,33 @@ function DashStat({ label, value, icon: Icon, variant = "default", subtitle, onC
   subtitle?: string; onClick?: () => void;
 }) {
   const styles = {
-    default: { bg: "bg-card", icon: "bg-muted text-muted-foreground", accent: "" },
-    info: { bg: "bg-card", icon: "bg-info/10 text-info", accent: "border-l-4 border-l-info" },
-    warning: { bg: "bg-card", icon: "bg-warning/10 text-warning", accent: "border-l-4 border-l-warning" },
-    success: { bg: "bg-card", icon: "bg-success/10 text-success", accent: "border-l-4 border-l-success" },
-    danger: { bg: "bg-card", icon: "bg-destructive/10 text-destructive", accent: "border-l-4 border-l-destructive" },
+    default: { bg: "bg-white", icon: "bg-muted text-muted-foreground", accent: "" },
+    info: { bg: "bg-white", icon: "bg-info/10 text-info", accent: "border-l-4 border-l-info" },
+    warning: { bg: "bg-white", icon: "bg-warning/10 text-warning", accent: "border-l-4 border-l-warning" },
+    success: { bg: "bg-white", icon: "bg-success/10 text-success", accent: "border-l-4 border-l-success" },
+    danger: { bg: "bg-white", icon: "bg-destructive/10 text-destructive", accent: "border-l-4 border-l-destructive" },
   }[variant];
 
   return (
     <button
       onClick={onClick}
       className={cn(
-        "rounded-xl border border-border/60 p-4 text-left transition-all hover:shadow-md hover:border-border group",
-        styles.bg, styles.accent
+        "rounded-2xl border border-border/50 p-5 text-left transition-all duration-300",
+        "hover:shadow-premium hover:-translate-y-1 hover:border-primary/20 bg-white dark:bg-card group relative overflow-hidden",
+        styles.accent
       )}
     >
-      <div className="flex items-start justify-between">
-        <div className="space-y-1">
-          <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{label}</p>
-          <p className="text-3xl font-bold text-foreground tracking-tight">{value}</p>
-          {subtitle && <p className="text-[11px] text-muted-foreground">{subtitle}</p>}
-        </div>
-        <div className={cn("p-2.5 rounded-xl transition-transform group-hover:scale-110", styles.icon)}>
+      <div className="absolute top-0 right-0 p-4 opacity-[0.03] group-hover:opacity-[0.07] transition-opacity">
+        <Icon className="h-20 w-20" />
+      </div>
+      <div className="flex flex-col gap-3 relative z-10">
+        <div className={cn("p-2.5 rounded-xl w-fit transition-all duration-300 group-hover:scale-110 group-hover:shadow-md", styles.icon)}>
           <Icon className="h-5 w-5" />
+        </div>
+        <div className="space-y-1">
+          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{label}</p>
+          <p className="text-3xl font-black text-foreground tracking-tight">{value}</p>
+          {subtitle && <p className="text-[11px] font-medium text-muted-foreground leading-tight">{subtitle}</p>}
         </div>
       </div>
     </button>

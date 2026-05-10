@@ -9,6 +9,7 @@ import StudentsTab from "@/components/cadastros/StudentsTab";
 import PermissionsTab from "@/components/cadastros/PermissionsTab";
 import { useCadastroCompany } from "@/hooks/useCadastroCompany";
 import { TablePageSkeleton } from "@/components/PageSkeleton";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function CadastrosPage() {
   const { companies, selectedCompanyId, setSelectedCompanyId, loading, isSuperAdmin } = useCadastroCompany();
@@ -18,26 +19,16 @@ export default function CadastrosPage() {
   if (loading) return <TablePageSkeleton rows={6} />;
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-5 text-primary-foreground shadow-lg shadow-primary/20">
-        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
-        
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
-              <Shield className="h-3 w-3" />
-              Administração Geral
-            </div>
-            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Cadastros</h1>
-            <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
-              Gerencie turmas, disciplinas, séries, segmentos, turnos, professores e alunos.
-            </p>
-          </div>
-          
-          {isSuperAdmin && (
+    <div className="space-y-6 animate-fade-in pb-10">
+      <PageHeader
+        title="Cadastros"
+        badge="Administração Geral"
+        icon={Shield}
+        description="Gerencie turmas, disciplinas, séries, segmentos, turnos, professores e alunos."
+        actions={
+          isSuperAdmin && (
             <Select value={selectedCompanyId || "none"} onValueChange={(v) => setSelectedCompanyId(v === "none" ? "" : v)}>
-              <SelectTrigger className="w-[260px] bg-white text-primary border-none shadow-md">
+              <SelectTrigger className="w-[240px] bg-white text-primary border-none shadow-md h-10 rounded-xl">
                 <SelectValue placeholder="Selecione uma empresa" />
               </SelectTrigger>
               <SelectContent>
@@ -47,9 +38,9 @@ export default function CadastrosPage() {
                 ))}
               </SelectContent>
             </Select>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
 
       {noCompany ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">

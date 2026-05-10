@@ -91,7 +91,7 @@ export function AppLayout() {
           aria-label="Conteúdo principal"
           className="min-h-screen transition-[margin] duration-150 ease-out"
           style={{
-            marginLeft: isMobile ? 0 : pinned ? "248px" : "60px",
+            marginLeft: isMobile ? 0 : pinned ? "256px" : "72px",
             paddingTop: isMobile ? "56px" : 0,
           }}
         >

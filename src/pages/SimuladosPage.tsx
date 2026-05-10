@@ -32,6 +32,7 @@ import { RevisionDialog, AnnouncementDialog } from "@/components/simulados/Simul
 import SimuladoEditDialog from "@/components/simulados/SimuladoEditDialog";
 import { generateEditableFile, generateConsolidatedPDF, generateAnswerKeyPDF } from "@/components/simulados/SimuladoPDFGenerator";
 import { statusLabels } from "@/components/simulados/SimuladoConstants";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type ViewMode = "grid" | "list";
 type SortField = "deadline" | "created_at" | "title" | "status";
@@ -498,36 +499,23 @@ export default function SimuladosPage() {
   );
 
   return (
-    <div className="space-y-8 animate-fade-in pb-10">
-      {/* Modern Header - Same as DemandsPage */}
-      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-5 text-primary-foreground shadow-lg shadow-primary/20">
-        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
-        
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
-              <ClipboardList className="h-3 w-3" />
-              Gestão Acadêmica
-            </div>
-            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Simulados</h1>
-            <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
-              {isProfessor ? "Acompanhe os simulados multidisciplinares atribuídos a você." : "Crie e gerencie simulados multidisciplinares para suas turmas."}
-            </p>
-          </div>
-
-          {isCoordinator && (
-            <Button 
-              onClick={() => setShowNew(true)} 
-              size="lg"
-              className="bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10 gap-2 font-bold h-11 md:h-12 px-5 md:px-6 rounded-2xl"
-            >
-              <Plus className="h-5 w-5" />
-              Novo Simulado
-            </Button>
-          )}
-        </div>
-      </div>
+    <div className="space-y-6 animate-fade-in pb-10">
+      <PageHeader
+        title="Simulados"
+        badge="Gestão Acadêmica"
+        icon={ClipboardList}
+        description={isProfessor ? "Acompanhe os simulados multidisciplinares atribuídos a você." : "Crie e gerencie simulados multidisciplinares para suas turmas."}
+        actions={isCoordinator && (
+          <Button 
+            onClick={() => setShowNew(true)} 
+            size="lg"
+            className="bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10 gap-2 font-bold h-10 md:h-11 px-5 rounded-2xl"
+          >
+            <Plus className="h-5 w-5" />
+            Novo Simulado
+          </Button>
+        )}
+      />
 
       {isCoordinator ? (
         <Tabs defaultValue="simulados" className="w-full">

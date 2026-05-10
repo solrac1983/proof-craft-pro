@@ -32,6 +32,7 @@ import { RevisionDialog, AnnouncementDialog } from "@/components/simulados/Simul
 import SimuladoEditDialog from "@/components/simulados/SimuladoEditDialog";
 import { generateEditableFile, generateConsolidatedPDF, generateAnswerKeyPDF } from "@/components/simulados/SimuladoPDFGenerator";
 import { statusLabels } from "@/components/simulados/SimuladoConstants";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type ViewMode = "grid" | "list";
 type SortField = "deadline" | "created_at" | "title" | "status";

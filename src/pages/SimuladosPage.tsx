@@ -18,7 +18,7 @@ import { toast } from "@/hooks/use-toast";
 import {
   Plus, BookOpen, ClipboardList, Trophy, Search,
   LayoutGrid, List, ArrowUpDown, ArrowUp, ArrowDown,
-  SlidersHorizontal, Clock, FileText,
+  SlidersHorizontal, Clock, FileText, Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DashboardSkeleton } from "@/components/DashboardSkeleton";
@@ -216,113 +216,108 @@ export default function SimuladosPage() {
   const renderSimuladosList = () => (
     <div className="space-y-4">
       {/* Quick stats */}
-      <div className="flex flex-wrap gap-3">
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-          <span className="font-semibold text-foreground">{simulados.length}</span>
-          <span className="text-muted-foreground">Total</span>
-        </div>
-        {draftCount > 0 && (
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-            <span className="font-semibold text-foreground">{draftCount}</span>
-            <span className="text-muted-foreground">Rascunhos</span>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {[
+          { label: "Total", count: simulados.length, color: "text-blue-600" },
+          { label: "Rascunhos", count: draftCount, color: "text-muted-foreground" },
+          { label: "Em andamento", count: inProgressCount, color: "text-amber-600" },
+          { label: "Finalizados", count: completeCount, color: "text-emerald-600" },
+        ].map((stat, i) => (
+          <div key={i} className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4">
+            <span className="text-2xl font-bold font-display tracking-tight">{stat.count}</span>
+            <span className="text-xs text-muted-foreground font-medium">{stat.label}</span>
           </div>
-        )}
-        {inProgressCount > 0 && (
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-            <span className="font-semibold text-foreground">{inProgressCount}</span>
-            <span className="text-muted-foreground">Em andamento</span>
-          </div>
-        )}
-        {completeCount > 0 && (
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-            <span className="font-semibold text-foreground">{completeCount}</span>
-            <span className="text-muted-foreground">Completos</span>
-          </div>
-        )}
+        ))}
       </div>
 
       {/* Toolbar */}
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
           {/* Search */}
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
+          <div className="relative w-full md:w-[320px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Buscar título, disciplina, professor ou turma..."
+              placeholder="Buscar título, disciplina..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
+              className="pl-9 bg-card border-border/60 focus:border-primary/50 transition-all rounded-lg"
             />
           </div>
 
-          {/* Sort */}
-          <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
-            <SelectTrigger className="w-[140px]">
-              <ArrowUpDown className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {sortOptions.map((s) => (
-                <SelectItem key={s.value} value={s.value}>
-                  {s.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            {/* Sort */}
+            <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
+              <SelectTrigger className="w-[140px] bg-card rounded-lg">
+                <ArrowUpDown className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {sortOptions.map((s) => (
+                  <SelectItem key={s.value} value={s.value}>
+                    {s.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
-            title={sortDir === "asc" ? "Crescente" : "Decrescente"}
-          >
-            {sortDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
-          </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="bg-card rounded-lg"
+              onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+              title={sortDir === "asc" ? "Crescente" : "Decrescente"}
+            >
+              {sortDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+            </Button>
 
-          {/* View toggle */}
-          <div className="flex rounded-md border border-border overflow-hidden ml-auto">
-            <button
-              onClick={() => setViewMode("grid")}
-              className={cn(
-                "p-2 transition-colors",
-                viewMode === "grid"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:bg-secondary"
-              )}
-            >
-              <LayoutGrid className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setViewMode("list")}
-              className={cn(
-                "p-2 transition-colors",
-                viewMode === "list"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:bg-secondary"
-              )}
-            >
-              <List className="h-4 w-4" />
-            </button>
+            {/* View toggle */}
+            <div className="flex rounded-lg border border-border overflow-hidden ml-auto">
+              <button
+                onClick={() => setViewMode("grid")}
+                className={cn(
+                  "p-2 transition-colors",
+                  viewMode === "grid"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-muted-foreground hover:bg-muted"
+                )}
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => setViewMode("list")}
+                className={cn(
+                  "p-2 transition-colors",
+                  viewMode === "list"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-muted-foreground hover:bg-muted"
+                )}
+              >
+                <List className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Status pills */}
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {statusFilters.map((sf) => (
             <button
               key={sf.value}
               onClick={() => setStatusFilter(sf.value)}
               className={cn(
-                "px-3 py-1.5 rounded-full text-xs font-medium transition-colors",
+                "px-4 py-1.5 rounded-full text-xs font-semibold transition-all border",
                 statusFilter === sf.value
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                  ? "bg-primary border-primary text-primary-foreground shadow-sm scale-105"
+                  : "bg-card border-border text-muted-foreground hover:border-primary/30 hover:text-foreground"
               )}
             >
               {sf.label}
               {sf.value !== "all" && (
-                <span className="ml-1 opacity-70">
-                  ({simulados.filter((s) => s.status === sf.value).length})
+                <span className={cn(
+                  "ml-1.5 px-1.5 py-0.5 rounded-full text-[10px]",
+                  statusFilter === sf.value ? "bg-primary-foreground/20 text-white" : "bg-muted text-muted-foreground"
+                )}>
+                  {simulados.filter((s) => s.status === sf.value).length}
                 </span>
               )}
             </button>
@@ -330,10 +325,13 @@ export default function SimuladosPage() {
         </div>
       </div>
 
-      {/* Results count */}
-      <p className="text-xs text-muted-foreground">
-        {results.length} simulado{results.length !== 1 ? "s" : ""} encontrado{results.length !== 1 ? "s" : ""}
-      </p>
+      {/* Results count & Sparkle icon for feedback */}
+      <div className="flex items-center justify-between px-1">
+        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+          <Sparkles className="h-3 w-3 text-primary/60" />
+          {results.length} simulado{results.length !== 1 ? "s" : ""} encontrado{results.length !== 1 ? "s" : ""}
+        </p>
+      </div>
 
       {showNew && isCoordinator && (
         <SimuladoCreateForm
@@ -346,14 +344,19 @@ export default function SimuladosPage() {
       )}
 
       {results.length === 0 && !showNew && (
-        <Card className="py-16 flex flex-col items-center justify-center text-center">
-          <BookOpen className="h-12 w-12 text-muted-foreground/40 mb-3" />
-          <p className="text-muted-foreground">
-            {isProfessor ? "Nenhum simulado atribuído a você." : "Nenhum simulado encontrado."}
+        <Card className="py-20 flex flex-col items-center justify-center text-center bg-muted/5 border-dashed border-2">
+          <div className="p-5 rounded-full bg-muted/20 mb-4 animate-in fade-in zoom-in duration-500">
+            <BookOpen className="h-12 w-12 text-muted-foreground/30" />
+          </div>
+          <h3 className="text-lg font-bold text-foreground/80 tracking-tight">Nenhum simulado por aqui</h3>
+          <p className="text-sm text-muted-foreground max-w-[280px] mt-1 mx-auto">
+            {isProfessor 
+              ? "Não encontramos nenhum simulado atribuído ao seu perfil no momento." 
+              : "Comece criando seu primeiro simulado multidisciplinar para as turmas."}
           </p>
           {isCoordinator && simulados.length === 0 && (
-            <Button variant="outline" className="mt-4 gap-2" onClick={() => setShowNew(true)}>
-              <Plus className="h-4 w-4" /> Criar primeiro simulado
+            <Button variant="default" className="mt-6 gap-2 font-bold rounded-xl shadow-md px-6 h-11 transition-all hover:scale-105 active:scale-95" onClick={() => setShowNew(true)}>
+              <Plus className="h-5 w-5" /> Criar Simulado
             </Button>
           )}
         </Card>

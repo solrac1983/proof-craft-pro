@@ -287,9 +287,6 @@ export default function Dashboard() {
           </div>
         )}
       </div>
-          </div>
-        </div>
-      </div>
 
       {/* Stats Row - Professor specific */}
       {isProfessor ? (

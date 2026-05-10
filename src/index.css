@@ -279,6 +279,10 @@
 /* Paint every visual sheet from the same A4 cycle, instead of relying on the
    outer shell (which only represented the first page). This keeps page 2+
    the same full height as page 1. */
+/* Paint every visual sheet from the same A4 cycle.
+   Every page, including the very last one, will have exactly the A4 height
+   because the repeating background fills the entire container.
+*/
 .exam-page .tiptap::before,
 .exam-page .ProseMirror::before {
   content: '';
@@ -294,6 +298,8 @@
       transparent var(--page-h),
       transparent var(--page-cycle)
     );
+  /* The shadow and border are drawn on the repeated sheets */
+  background-attachment: local;
   box-shadow:
     0 0 0 1px hsl(0 0% 75%),
     0 2px 6px hsl(0 0% 0% / 0.18);

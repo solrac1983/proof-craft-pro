@@ -322,7 +322,6 @@ export default function PerformanceDashboardPage() {
             </Button>
           )}
         </div>
-      </div>
 
       {grades.length === 0 ? (
         <Card>

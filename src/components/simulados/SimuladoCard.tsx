@@ -262,29 +262,32 @@ export default function SimuladoCard({
             </table>
           </div>
 
-          {/* Footer with improved button layout */}
-          <div className="px-5 py-4 bg-muted/20 border-t border-border space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">
-                {approved}/{total} aprovadas · {totalQuestions(sim.subjects)} questões objetivas
-              </span>
+          <div className="px-5 py-4 bg-muted/20 border-t border-border space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-col">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-0.5">Progresso Total</span>
+                <span className="text-sm font-bold text-foreground">
+                  {approved}/{total} disciplinas aprovadas
+                </span>
+              </div>
+              
               {isCoordinator && !allApproved && sim.subjects.length > 0 && (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button size="sm" className="gap-2 bg-green-600 hover:bg-green-700">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Aprovar Todas ({sim.subjects.filter(s => s.status !== "approved").length})
+                    <Button size="sm" className="gap-2 bg-emerald-600 hover:bg-emerald-700 shadow-sm font-bold text-xs h-9 rounded-lg px-4">
+                      <CheckCircle2 className="h-4 w-4" /> Aprovar Todas ({sim.subjects.filter(s => s.status !== "approved").length})
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Aprovar todas as disciplinas?</AlertDialogTitle>
+                      <AlertDialogTitle>Finalizar aprovação?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        {sim.subjects.filter(s => s.status !== "approved").length} disciplina(s) pendente(s) serão aprovadas e o simulado será finalizado.
+                        As {sim.subjects.filter(s => s.status !== "approved").length} disciplinas restantes serão marcadas como aprovadas e o simulado será concluído.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                      <AlertDialogAction className="bg-green-600 hover:bg-green-700" onClick={() => onApproveAll(sim)}>
+                      <AlertDialogCancel className="rounded-lg">Cancelar</AlertDialogCancel>
+                      <AlertDialogAction className="bg-emerald-600 hover:bg-emerald-700 rounded-lg" onClick={() => onApproveAll(sim)}>
                         Aprovar Todas
                       </AlertDialogAction>
                     </AlertDialogFooter>
@@ -292,40 +295,42 @@ export default function SimuladoCard({
                 </AlertDialog>
               )}
               {isCoordinator && allApproved && (
-                <Button size="sm" className="gap-2 bg-primary hover:bg-primary/90 font-semibold" onClick={() => navigate("/aprovacoes")}>
-                  <Flag className="h-3.5 w-3.5" /> Finalizado
-                </Button>
+                <div className="flex items-center gap-2 bg-emerald-500/10 text-emerald-600 px-3 py-1.5 rounded-lg border border-emerald-500/20">
+                  <Flag className="h-4 w-4" />
+                  <span className="text-xs font-bold uppercase tracking-wide">Finalizado</span>
+                </div>
               )}
             </div>
 
-            {/* Main action buttons - well distributed */}
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap pt-2">
               {isCoordinator && (
                 <>
-                  <Button size="sm" className="gap-2 font-semibold" onClick={() => onGenerateFile(sim)}>
-                    <FileEdit className="h-3.5 w-3.5" /> Gerar Arquivo
+                  <Button size="sm" className="gap-2 font-bold text-xs h-9 rounded-lg px-4 shadow-sm" onClick={() => onGenerateFile(sim)}>
+                    <FileEdit className="h-4 w-4" /> Gerar Arquivo
                   </Button>
                   {sim.subjects.some((s) => s.status === "approved") && (
-                    <>
-                      <Button variant="outline" size="sm" className="gap-2" onClick={() => onGeneratePDF(sim)}>
-                        <Printer className="h-3.5 w-3.5" /> Imprimir PDF
+                    <div className="flex items-center gap-2">
+                      <Button variant="outline" size="sm" className="gap-2 font-bold text-xs h-9 rounded-lg px-4 border-border hover:border-primary/50 transition-all" onClick={() => onGeneratePDF(sim)}>
+                        <Printer className="h-4 w-4" /> PDF
                       </Button>
-                      <Button variant="outline" size="sm" className="gap-2" onClick={() => onGenerateAnswerKey(sim)}>
-                        <FileText className="h-3.5 w-3.5" /> Gabarito
+                      <Button variant="outline" size="sm" className="gap-2 font-bold text-xs h-9 rounded-lg px-4 border-border hover:border-primary/50 transition-all" onClick={() => onGenerateAnswerKey(sim)}>
+                        <FileText className="h-4 w-4" /> Gabarito
                       </Button>
-                    </>
+                    </div>
                   )}
-                  <Button variant="outline" size="sm" className="gap-2" onClick={() => onAnnouncement(sim)}>
-                    <MessageSquare className="h-3.5 w-3.5" /> Comunicado
+                  <Button variant="outline" size="sm" className="gap-2 font-bold text-xs h-9 rounded-lg px-4 border-border hover:border-primary/50 transition-all" onClick={() => onAnnouncement(sim)}>
+                    <MessageSquare className="h-4 w-4" /> Comunicado
                   </Button>
                 </>
               )}
-              <Button variant="outline" size="sm" className="gap-2" onClick={() => onAnswerSheet(sim)}>
-                <FileSpreadsheet className="h-3.5 w-3.5" /> Folha de Respostas
-              </Button>
-              <Button variant="outline" size="sm" className="gap-2" onClick={() => onAnswerKeyEditor(sim)}>
-                <ClipboardList className="h-3.5 w-3.5" /> Preencher Gabarito
-              </Button>
+              <div className="flex items-center gap-2 ml-auto">
+                <Button variant="secondary" size="sm" className="gap-2 font-bold text-xs h-9 rounded-lg px-4 hover:bg-muted transition-all" onClick={() => onAnswerSheet(sim)}>
+                  <FileSpreadsheet className="h-4 w-4" /> Folha de Respostas
+                </Button>
+                <Button variant="secondary" size="sm" className="gap-2 font-bold text-xs h-9 rounded-lg px-4 hover:bg-muted transition-all" onClick={() => onAnswerKeyEditor(sim)}>
+                  <ClipboardList className="h-4 w-4" /> Gabarito
+                </Button>
+              </div>
             </div>
           </div>
         </div>

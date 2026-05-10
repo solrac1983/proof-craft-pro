@@ -195,7 +195,7 @@
 
 /* The page wrapper — centered on the desk */
 .exam-page {
-  --page-w: 21cm;
+  --page-w: 210mm;
   --page-h: 297mm;
   --page-gap: 20px;
   width: var(--page-w);

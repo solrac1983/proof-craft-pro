@@ -16,6 +16,7 @@ import { invokeFunction } from "@/lib/invokeFunction";
 import CompaniesSection from "@/components/super-admin/CompaniesSection";
 import AIManagementSection from "@/components/super-admin/AIManagementSection";
 import { showInvokeError, showInvokeSuccess } from "@/lib/invokeFunction";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 interface Company {
   id: string;

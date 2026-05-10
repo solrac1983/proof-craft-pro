@@ -318,18 +318,30 @@ export default function NovoSimuladoAvulsoPage() {
   };
 
   return (
-    <div className="space-y-6 p-4 md:p-6 max-w-5xl mx-auto">
+    <div className="space-y-6 p-4 md:p-6 max-w-5xl mx-auto animate-fade-in">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/simulados")}>
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Sparkles className="h-6 w-6 text-primary" />
-            Novo Simulado Avulso
-          </h1>
-          <p className="text-sm text-muted-foreground">Configure o simulado, importe documentos e escolha o formato desejado.</p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={() => navigate("/simulados")}
+            className="rounded-full hover:bg-primary/10 hover:text-primary transition-colors"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold flex items-center gap-2 font-display">
+              <Sparkles className="h-6 w-6 text-primary animate-pulse" />
+              Novo Simulado Avulso
+            </h1>
+            <p className="text-sm text-muted-foreground">Configure, importe documentos e escolha o formato desejado.</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge variant="outline" className="px-3 py-1 bg-primary/5 text-primary border-primary/20 font-bold uppercase tracking-wider text-[10px]">
+            Modo Expresso
+          </Badge>
         </div>
       </div>
 

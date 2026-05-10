@@ -264,13 +264,13 @@ export default function DemandsPage() {
         <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
         
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-              <ClipboardList className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
+              <ClipboardList className="h-3 w-3" />
               Gestão Acadêmica
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight">Avaliações</h1>
+            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Avaliações</h1>
             <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
               Gerencie e acompanhe o fluxo de elaboração das provas e avaliações escolares.
             </p>
@@ -279,7 +279,7 @@ export default function DemandsPage() {
           <Button 
             onClick={() => navigate(role === "professor" ? "/provas/editor" : "/demandas/nova")} 
             size="lg"
-            className="bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10 gap-2 font-bold h-12 px-6 rounded-2xl"
+            className="bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10 gap-2 font-bold h-11 md:h-12 px-5 md:px-6 rounded-2xl"
           >
             <Plus className="h-5 w-5" />
             Nova Avaliação
@@ -454,7 +454,7 @@ export default function DemandsPage() {
 
       {/* Grid view */}
       {viewMode === "grid" && results.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {results.map((demand) => (
             <DemandCard
               key={demand.id}
@@ -521,7 +521,7 @@ export default function DemandsPage() {
                           "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold",
                           overdue ? "bg-destructive/10 text-destructive" : "bg-info/10 text-info"
                         )}>
-                          <Clock className="h-3.5 w-3.5" />
+                          <Clock className="h-3 w-3" />
                           {new Date(demand.deadline).toLocaleDateString("pt-BR")}
                         </div>
                       </td>
@@ -581,7 +581,7 @@ export default function DemandsPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {standaloneExams.map((exam) => (
               <div
                 key={exam.id}
@@ -612,7 +612,7 @@ export default function DemandsPage() {
                   </h4>
                   
                   <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium mb-6">
-                    <Calendar className="h-3.5 w-3.5" />
+                    <Calendar className="h-3 w-3" />
                     Criada em {new Date(exam.createdAt).toLocaleDateString("pt-BR")}
                   </div>
 

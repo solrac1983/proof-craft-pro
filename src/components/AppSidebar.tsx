@@ -103,8 +103,8 @@ export function AppSidebar({ pinned, onPinnedChange, mobileOpen, onMobileClose }
       onMouseLeave={() => !pinned && !isMobile && setHovered(false)}
       className={cn(
         "fixed inset-y-0 left-0 z-30 flex flex-col transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]",
-        "bg-sidebar border-r border-sidebar-border/60",
-        isMobile ? "w-[280px] shadow-2xl" : expanded ? "w-[248px]" : "w-[60px]"
+        "bg-sidebar border-r border-sidebar-border/60 shadow-xl",
+        isMobile ? "w-[280px]" : expanded ? "w-[256px]" : "w-[72px]"
       )}
     >
       {/* Logo */}

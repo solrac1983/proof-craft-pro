@@ -151,28 +151,18 @@ export default function PerformanceDashboardPage() {
   }
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-5 text-primary-foreground shadow-lg shadow-primary/20">
-        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
-        
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
-              <BarChart3 className="h-3 w-3" />
-              Análise de Dados
-            </div>
-            <h1 className="text-xl md:text-3xl font-extrabold font-display tracking-tight">Painel de Desempenho</h1>
-            <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
-              Visão consolidada do desempenho acadêmico por turma, disciplina e aluno.
-            </p>
-          </div>
-          
+    <div className="space-y-6 animate-fade-in pb-10">
+      <PageHeader
+        title="Painel de Desempenho"
+        badge="Análise de Dados"
+        icon={BarChart3}
+        description="Visão consolidada do desempenho acadêmico por turma, disciplina e aluno."
+        actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button 
               variant="secondary" 
               size="sm" 
-              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90" 
+              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90 h-10 rounded-xl" 
               onClick={() => handlePerformanceExport("print", {
                 bimesterFilter, globalAverage: agg.globalAverage, classMetrics: agg.classMetrics,
                 totalStudents: agg.totalStudents, riskStudents: agg.riskStudents, subjectMetrics: agg.subjectMetrics,
@@ -184,7 +174,7 @@ export default function PerformanceDashboardPage() {
             <Button 
               variant="secondary" 
               size="sm" 
-              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90" 
+              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90 h-10 rounded-xl" 
               onClick={() => handlePerformanceExport("pdf", {
                 bimesterFilter, globalAverage: agg.globalAverage, classMetrics: agg.classMetrics,
                 totalStudents: agg.totalStudents, riskStudents: agg.riskStudents, subjectMetrics: agg.subjectMetrics,
@@ -196,7 +186,7 @@ export default function PerformanceDashboardPage() {
             <Button 
               variant="secondary" 
               size="sm" 
-              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90" 
+              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90 h-10 rounded-xl" 
               onClick={() => setReportDialogOpen(true)}
             >
               <ClipboardList className="h-4 w-4" />
@@ -205,15 +195,15 @@ export default function PerformanceDashboardPage() {
             <Button 
               variant="secondary" 
               size="sm" 
-              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90" 
+              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90 h-10 rounded-xl" 
               onClick={() => setBatchDiagnosticOpen(true)}
             >
               <Users className="h-4 w-4" />
               <span className="hidden sm:inline">Diagnóstico Coletivo</span>
             </Button>
           </div>
-        </div>
-      </div>
+        }
+      />
 
         {/* Filters */}
         <div className="flex flex-wrap items-end gap-3 p-3 rounded-lg border bg-card">

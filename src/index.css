@@ -486,7 +486,7 @@
 /* Ensure the first element on a page respects the top margin */
 .exam-page .tiptap > *:first-child,
 .exam-page .ProseMirror > *:first-child {
-  margin-top: var(--page-pad-top);
+  margin-top: var(--page-pad-top) !important;
 }
 
 /* ─── Body typography — uses shared editor tokens ─── */

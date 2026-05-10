@@ -48,7 +48,7 @@ import {
   Sparkles,
   Loader2,
   List,
-  LayoutGrid,
+  LayoutGrid, Database,
 } from "lucide-react";
 import type { GeneratedQuestion } from "@/pages/AIQuestionGeneratorPage";
 import { supabase } from "@/integrations/supabase/client";

@@ -150,44 +150,69 @@ export default function PerformanceDashboardPage() {
   }
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl md:text-2xl font-bold text-foreground flex items-center gap-2">
-              <BarChart3 className="h-6 w-6 text-primary" />
-              Painel de Desempenho
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Visão consolidada do desempenho acadêmico — análise por turma, disciplina e aluno
+    <div className="space-y-8 animate-fade-in">
+      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-5 text-primary-foreground shadow-lg shadow-primary/20">
+        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
+        
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
+              <BarChart3 className="h-3.5 w-3.5" />
+              Análise de Dados
+            </div>
+            <h1 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight">Painel de Desempenho</h1>
+            <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
+              Visão consolidada do desempenho acadêmico por turma, disciplina e aluno.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handlePerformanceExport("print", {
-              bimesterFilter, globalAverage: agg.globalAverage, classMetrics: agg.classMetrics,
-              totalStudents: agg.totalStudents, riskStudents: agg.riskStudents, subjectMetrics: agg.subjectMetrics,
-            })}>
+          
+          <div className="flex flex-wrap items-center gap-2">
+            <Button 
+              variant="secondary" 
+              size="sm" 
+              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90" 
+              onClick={() => handlePerformanceExport("print", {
+                bimesterFilter, globalAverage: agg.globalAverage, classMetrics: agg.classMetrics,
+                totalStudents: agg.totalStudents, riskStudents: agg.riskStudents, subjectMetrics: agg.subjectMetrics,
+              })}
+            >
               <Printer className="h-4 w-4" />
               <span className="hidden sm:inline">Imprimir</span>
             </Button>
-            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handlePerformanceExport("pdf", {
-              bimesterFilter, globalAverage: agg.globalAverage, classMetrics: agg.classMetrics,
-              totalStudents: agg.totalStudents, riskStudents: agg.riskStudents, subjectMetrics: agg.subjectMetrics,
-            })}>
+            <Button 
+              variant="secondary" 
+              size="sm" 
+              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90" 
+              onClick={() => handlePerformanceExport("pdf", {
+                bimesterFilter, globalAverage: agg.globalAverage, classMetrics: agg.classMetrics,
+                totalStudents: agg.totalStudents, riskStudents: agg.riskStudents, subjectMetrics: agg.subjectMetrics,
+              })}
+            >
               <FileDown className="h-4 w-4" />
               <span className="hidden sm:inline">Exportar PDF</span>
             </Button>
-            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setReportDialogOpen(true)}>
+            <Button 
+              variant="secondary" 
+              size="sm" 
+              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90" 
+              onClick={() => setReportDialogOpen(true)}
+            >
               <ClipboardList className="h-4 w-4" />
               <span className="hidden sm:inline">Boletim Individual</span>
             </Button>
-            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setBatchDiagnosticOpen(true)}>
-              <Brain className="h-4 w-4" />
-              <span className="hidden sm:inline">Diagnósticos em Lote</span>
+            <Button 
+              variant="secondary" 
+              size="sm" 
+              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90" 
+              onClick={() => setBatchDiagnosticOpen(true)}
+            >
+              <Users className="h-4 w-4" />
+              <span className="hidden sm:inline">Diagnóstico Coletivo</span>
             </Button>
           </div>
         </div>
+      </div>
 
         {/* Filters */}
         <div className="flex flex-wrap items-end gap-3 p-3 rounded-lg border bg-card">

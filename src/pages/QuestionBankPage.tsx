@@ -48,7 +48,7 @@ import {
   Sparkles,
   Loader2,
   List,
-  LayoutGrid,
+  LayoutGrid, Database,
 } from "lucide-react";
 import type { GeneratedQuestion } from "@/pages/AIQuestionGeneratorPage";
 import { supabase } from "@/integrations/supabase/client";
@@ -290,27 +290,41 @@ export default function QuestionBankPage() {
   }, [filtered]);
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground font-display flex items-center gap-2">
-            <BookOpen className="h-6 w-6 text-primary" />
-            Banco de Questões
-          </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Gerencie, pesquise e reutilize questões — {filtered.length} questão(ões) encontrada(s)
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => navigate("/ai-questoes?return=/banco-questoes")} className="gap-1.5 border-primary/30 text-primary hover:bg-primary/10">
-            <Sparkles className="h-4 w-4" />
-            Gerar com IA
-          </Button>
-          <Button onClick={openNew} className="gap-1.5">
-            <Plus className="h-4 w-4" />
-            Nova Questão
-          </Button>
+    <div className="space-y-8 animate-fade-in pb-20">
+      <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-5 text-primary-foreground shadow-lg shadow-primary/20">
+        <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-accent/20 blur-2xl" />
+        
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
+              <Database className="h-3.5 w-3.5" />
+              Acervo de Conteúdo
+            </div>
+            <h1 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight">Banco de Questões</h1>
+            <p className="text-primary-foreground/80 max-w-md text-xs font-medium">
+              Gerencie, pesquise e reutilize questões — {filtered.length} questão(ões) encontrada(s).
+            </p>
+          </div>
+          
+          <div className="flex flex-wrap gap-2">
+            <Button 
+              variant="secondary"
+              onClick={() => navigate("/ai-questoes?return=/banco-questoes")} 
+              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90"
+            >
+              <Sparkles className="h-4 w-4" />
+              Gerar com IA
+            </Button>
+            <Button 
+              variant="secondary"
+              onClick={openNew} 
+              className="gap-1.5 shadow-md bg-white text-primary hover:bg-white/90"
+            >
+              <Plus className="h-4 w-4" />
+              Nova Questão
+            </Button>
+          </div>
         </div>
       </div>
 

@@ -453,6 +453,11 @@ export default function CorrectionsTab({ simulados }: Props) {
             <Button onClick={() => setBatchDialogOpen(true)} variant="outline" className="gap-2 hover:bg-muted/60 transition-colors">
               <Users className="h-4 w-4" /> Correção em Lote
             </Button>
+            {results.length > 0 && (
+              <Button onClick={downloadRanking} variant="ghost" className="gap-2 text-muted-foreground hover:text-primary transition-colors">
+                <Download className="h-4 w-4" /> Exportar Ranking
+              </Button>
+            )}
           </div>
         )}
       </div>

@@ -22,6 +22,7 @@ import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 interface Student {
   id: string;
@@ -422,10 +423,10 @@ export default function CorrectionsTab({ simulados }: Props) {
         </div>
         {selectedSimId && (
           <div className="flex gap-2 mt-5">
-            <Button onClick={openAddResult} className="gap-2">
+            <Button onClick={openAddResult} className="gap-2 shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all">
               <UserPlus className="h-4 w-4" /> Lançar Resultado
             </Button>
-            <Button onClick={() => setBatchDialogOpen(true)} variant="outline" className="gap-2">
+            <Button onClick={() => setBatchDialogOpen(true)} variant="outline" className="gap-2 hover:bg-muted/60 transition-colors">
               <Users className="h-4 w-4" /> Correção em Lote
             </Button>
           </div>
@@ -434,11 +435,11 @@ export default function CorrectionsTab({ simulados }: Props) {
 
       {/* Weight configuration */}
       {selectedSimId && selectedSim && (
-        <Card className="p-4">
+        <Card className="p-4 border-border/60">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Weight className="h-4 w-4 text-primary" />
-              <Label className="text-sm font-semibold">Pesos por disciplina</Label>
+              <Label className="text-sm font-bold uppercase tracking-wider">Pesos por disciplina</Label>
             </div>
             <div className="flex items-center gap-2">
               <Label className="text-xs text-muted-foreground">Ativar pesos</Label>
@@ -448,8 +449,8 @@ export default function CorrectionsTab({ simulados }: Props) {
           {useWeights && (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
               {selectedSim.subjects.filter(s => s.type !== "discursiva").map(s => (
-                <div key={s.id} className="flex items-center gap-2">
-                  <Label className="text-xs flex-1 truncate" title={s.subject_name}>{s.subject_name}</Label>
+                <div key={s.id} className="flex items-center gap-2 p-2 rounded-lg bg-muted/30 border border-border/40">
+                  <Label className="text-xs flex-1 truncate font-medium" title={s.subject_name}>{s.subject_name}</Label>
                   <Input
                     type="number"
                     min={0}
@@ -457,7 +458,7 @@ export default function CorrectionsTab({ simulados }: Props) {
                     step={0.5}
                     value={subjectWeights[s.subject_name] ?? 1}
                     onChange={(e) => setSubjectWeights(prev => ({ ...prev, [s.subject_name]: parseFloat(e.target.value) || 0 }))}
-                    className="h-7 w-16 text-xs text-center"
+                    className="h-7 w-14 text-xs text-center font-bold bg-background"
                   />
                 </div>
               ))}
@@ -467,10 +468,15 @@ export default function CorrectionsTab({ simulados }: Props) {
       )}
 
       {!selectedSimId && (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <Trophy className="h-12 w-12 text-muted-foreground/40 mb-3" />
-          <p className="text-muted-foreground">Selecione um simulado para ver ou lançar correções.</p>
-        </div>
+        <Card className="flex flex-col items-center justify-center py-20 text-center bg-muted/5 border-dashed border-2">
+          <div className="p-5 rounded-full bg-muted/20 mb-4 animate-bounce">
+            <Trophy className="h-12 w-12 text-muted-foreground/30" />
+          </div>
+          <h3 className="text-lg font-bold text-foreground/80 tracking-tight">Nenhum simulado selecionado</h3>
+          <p className="text-sm text-muted-foreground max-w-[320px] mt-1 mx-auto">
+            Selecione um simulado acima para visualizar o ranking de alunos, estatísticas de desempenho e lançar novas correções.
+          </p>
+        </Card>
       )}
 
       {selectedSimId && !loading && (
@@ -536,74 +542,153 @@ export default function CorrectionsTab({ simulados }: Props) {
             </div>
           )}
 
+          {/* Subject breakdown */}
+          {results.length > 0 && subjectAverages.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.4 }}
+            >
+              <Card className="p-5 border-primary/20 bg-primary/5">
+                <div className="flex items-center gap-2 mb-4">
+                  <PieChart className="h-5 w-5 text-primary" />
+                  <h3 className="font-bold text-sm uppercase tracking-wider text-primary">Desempenho Médio por Disciplina</h3>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {subjectAverages.map((sub, i) => (
+                    <div key={i} className="space-y-2">
+                      <div className="flex justify-between items-center text-xs font-bold">
+                        <span className="truncate max-w-[140px]" title={sub.name}>{sub.name}</span>
+                        <span className={cn(
+                          sub.average >= 70 ? "text-emerald-600" : sub.average >= 50 ? "text-amber-600" : "text-red-600"
+                        )}>
+                          {sub.average}%
+                        </span>
+                      </div>
+                      <Progress 
+                        value={sub.average} 
+                        className="h-1.5"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </motion.div>
+          )}
+
           {/* Ranking table */}
           {results.length > 0 ? (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-primary" /> Classificação
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-muted/40 text-muted-foreground text-xs uppercase tracking-wide">
-                        <th className="px-4 py-2 text-center w-12">#</th>
-                        <th className="px-4 py-2 text-left">Aluno</th>
-                        <th className="px-4 py-2 text-center">Nº</th>
-                        <th className="px-4 py-2 text-center">Acertos</th>
-                        <th className="px-4 py-2 text-center">Erros</th>
-                        <th className="px-4 py-2 text-center">Nota</th>
-                        <th className="px-4 py-2 text-right">Ações</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {results.map((r, i) => (
-                        <tr key={r.id} className="border-b last:border-b-0 border-border hover:bg-muted/20 transition-colors">
-                          <td className="px-4 py-2.5 text-center font-bold">
-                            {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}º`}
-                          </td>
-                          <td className="px-4 py-2.5 font-medium">{r.student_name}</td>
-                          <td className="px-4 py-2.5 text-center text-muted-foreground">{r.student_roll || "—"}</td>
-                          <td className="px-4 py-2.5 text-center">
-                            <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
-                              <CheckCircle2 className="h-3 w-3 mr-1" /> {r.correct_count}
-                            </Badge>
-                          </td>
-                          <td className="px-4 py-2.5 text-center">
-                            <Badge className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300">
-                              <XCircle className="h-3 w-3 mr-1" /> {r.wrong_count}
-                            </Badge>
-                          </td>
-                          <td className="px-4 py-2.5 text-center">
-                            <span className={`font-bold text-lg ${r.score >= 70 ? "text-green-600" : r.score >= 50 ? "text-amber-600" : "text-red-600"}`}>
-                              {r.score}%
-                            </span>
-                          </td>
-                          <td className="px-4 py-2.5 text-right">
-                            <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => deleteResult(r.id)}>
-                              <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                            </Button>
-                          </td>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+            >
+              <Card className="overflow-hidden border-border/60 shadow-sm">
+                <CardHeader className="pb-3 bg-muted/30">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Star className="h-5 w-5 text-amber-500 fill-amber-500" /> 
+                      <span className="font-display font-bold text-foreground/80">Classificação Geral</span>
+                    </CardTitle>
+                    <Badge variant="outline" className="font-bold bg-background shadow-none border-border/40">
+                      {results.length} Alunos Avaliados
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="bg-muted/10 text-muted-foreground text-[10px] uppercase tracking-widest font-bold">
+                          <th className="px-4 py-3 text-center w-16"># Pos</th>
+                          <th className="px-4 py-3 text-left">Aluno</th>
+                          <th className="px-4 py-3 text-center">Nº Chamada</th>
+                          <th className="px-4 py-3 text-center">Acertos</th>
+                          <th className="px-4 py-3 text-center">Erros</th>
+                          <th className="px-4 py-3 text-center">Nota Final</th>
+                          <th className="px-4 py-3 text-right">Ações</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </CardContent>
-            </Card>
+                      </thead>
+                      <tbody className="divide-y divide-border/40">
+                        {results.map((r, i) => (
+                          <tr key={r.id} className="group hover:bg-primary/5 transition-colors duration-200">
+                            <td className="px-4 py-3.5 text-center font-bold">
+                              {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}º`}
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <div className="flex flex-col">
+                                <span className="font-bold text-foreground group-hover:text-primary transition-colors">{r.student_name}</span>
+                                <span className="text-[10px] text-muted-foreground uppercase font-medium">{selectedSim?.class_groups.join(", ")}</span>
+                              </div>
+                            </td>
+                            <td className="px-4 py-3.5 text-center text-muted-foreground font-mono font-medium">{r.student_roll || "—"}</td>
+                            <td className="px-4 py-3.5 text-center">
+                              <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-bold shadow-none">
+                                <CheckCircle2 className="h-3 w-3 mr-1" /> {r.correct_count}
+                              </Badge>
+                            </td>
+                            <td className="px-4 py-3.5 text-center">
+                              <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/20 font-bold shadow-none">
+                                <XCircle className="h-3 w-3 mr-1" /> {r.wrong_count}
+                              </Badge>
+                            </td>
+                            <td className="px-4 py-3.5 text-center">
+                              <div className="flex flex-col items-center gap-1">
+                                <span className={cn(
+                                  "font-bold text-lg font-display",
+                                  r.score >= 70 ? "text-emerald-600" : r.score >= 50 ? "text-amber-600" : "text-destructive"
+                                )}>
+                                  {r.score}%
+                                </span>
+                                <Progress value={r.score} className="w-12 h-1" />
+                              </div>
+                            </td>
+                            <td className="px-4 py-3.5 text-right">
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button 
+                                      variant="ghost" 
+                                      size="icon" 
+                                      className="h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 text-destructive hover:bg-destructive/10" 
+                                      onClick={() => deleteResult(r.id)}
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>Excluir resultado</TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <p className="text-muted-foreground">Nenhum resultado lançado para este simulado.</p>
-            </div>
+            <Card className="flex flex-col items-center justify-center py-16 text-center bg-muted/5 border-dashed border-2">
+              <div className="p-4 rounded-full bg-muted/20 mb-3">
+                <Users className="h-10 w-10 text-muted-foreground/30" />
+              </div>
+              <h3 className="text-base font-bold text-foreground/70 tracking-tight">Nenhum resultado lançado</h3>
+              <p className="text-xs text-muted-foreground max-w-[280px] mt-1 mx-auto">
+                Lance as notas dos alunos manualmente ou através de nossa correção inteligente por foto.
+              </p>
+              <Button variant="outline" size="sm" className="mt-5 gap-2" onClick={openAddResult}>
+                <Plus className="h-4 w-4" /> Começar Lançamento
+              </Button>
+            </Card>
           )}
         </>
       )}
 
       {loading && (
-        <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <div className="flex flex-col items-center justify-center py-20 gap-3">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest animate-pulse">Carregando dados...</p>
         </div>
       )}
 
@@ -612,14 +697,14 @@ export default function CorrectionsTab({ simulados }: Props) {
         <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <UserPlus className="h-5 w-5 text-primary" /> Lançar Resultado
+              <UserPlus className="h-5 w-5 text-primary" /> Lançar Resultado Individual
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <Label className="text-xs">Aluno</Label>
+          <div className="space-y-6 pt-2">
+            <div className="space-y-2">
+              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Selecionar Aluno</Label>
               <Select value={selectedStudentId} onValueChange={setSelectedStudentId}>
-                <SelectTrigger><SelectValue placeholder="Selecione o aluno" /></SelectTrigger>
+                <SelectTrigger className="bg-card"><SelectValue placeholder="Escolha um aluno da lista" /></SelectTrigger>
                 <SelectContent>
                   {students.map(s => (
                     <SelectItem key={s.id} value={s.id}>{s.name} {s.roll_number ? `(Nº ${s.roll_number})` : ""} — {s.class_group || "S/T"}</SelectItem>
@@ -631,13 +716,15 @@ export default function CorrectionsTab({ simulados }: Props) {
             <Separator />
 
             {/* AI Photo Upload Section */}
-            <Card className="border-dashed border-2 border-primary/30 bg-primary/5">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3 mb-2">
-                  <Camera className="h-5 w-5 text-primary" />
+            <Card className="border-dashed border-2 border-primary/30 bg-primary/5 overflow-hidden">
+              <CardContent className="p-5">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="p-2.5 rounded-xl bg-primary text-white shadow-md">
+                    <Camera className="h-5 w-5" />
+                  </div>
                   <div>
-                    <p className="font-semibold text-sm">Correção por IA</p>
-                    <p className="text-xs text-muted-foreground">Envie uma foto da folha de respostas preenchida</p>
+                    <p className="font-bold text-sm text-primary">Correção Instantânea por IA</p>
+                    <p className="text-xs text-muted-foreground">Envie uma foto da folha de respostas e deixe o SmartTest fazer o trabalho pesado.</p>
                   </div>
                 </div>
 
@@ -652,27 +739,27 @@ export default function CorrectionsTab({ simulados }: Props) {
                 />
 
                 {aiProcessing ? (
-                  <div className="space-y-2 mt-3">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Processando imagem com IA...</span>
+                  <div className="space-y-3 mt-4">
+                    <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-primary">
+                      <span className="flex items-center gap-2 animate-pulse"><Loader2 className="h-3 w-3 animate-spin" /> Analisando respostas...</span>
+                      <span>{aiProgress}%</span>
                     </div>
                     <Progress value={aiProgress} className="h-2" />
                   </div>
                 ) : (
-                  <div className="flex gap-2 mt-3">
+                  <div className="flex gap-3 mt-4">
                     <Button
-                      variant="outline"
+                      variant="default"
                       size="sm"
-                      className="gap-2"
+                      className="gap-2 flex-1 h-10 shadow-sm font-bold"
                       onClick={() => fileInputRef.current?.click()}
                     >
-                      <Camera className="h-4 w-4" /> Tirar Foto
+                      <Camera className="h-4 w-4" /> Tirar Foto Agora
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="gap-2"
+                      className="gap-2 flex-1 h-10 font-bold bg-background"
                       onClick={() => {
                         if (fileInputRef.current) {
                           fileInputRef.current.removeAttribute("capture");
@@ -682,7 +769,7 @@ export default function CorrectionsTab({ simulados }: Props) {
                         }
                       }}
                     >
-                      <Upload className="h-4 w-4" /> Enviar Imagem
+                      <Upload className="h-4 w-4" /> Selecionar Arquivo
                     </Button>
                   </div>
                 )}
@@ -690,75 +777,108 @@ export default function CorrectionsTab({ simulados }: Props) {
             </Card>
 
             {/* AI Correction Preview Summary */}
-            {aiCorrectionPreview && Object.keys(answerKey).length > 0 && (
-              <Card className="border-primary/40 bg-primary/5">
-                <CardContent className="p-4">
-                  <p className="font-semibold text-sm mb-3 flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" /> Resultado da Correção Automática
-                  </p>
-                  <div className="grid grid-cols-4 gap-3 text-center">
-                    <div>
-                      <p className="text-2xl font-bold text-primary">{aiCorrectionPreview.score}%</p>
-                      <p className="text-[10px] text-muted-foreground">Nota</p>
-                    </div>
-                    <div>
-                      <p className="text-2xl font-bold text-green-600">{aiCorrectionPreview.correct}</p>
-                      <p className="text-[10px] text-muted-foreground">Acertos</p>
-                    </div>
-                    <div>
-                      <p className="text-2xl font-bold text-red-600">{aiCorrectionPreview.wrong}</p>
-                      <p className="text-[10px] text-muted-foreground">Erros</p>
-                    </div>
-                    <div>
-                      <p className="text-2xl font-bold text-muted-foreground">{aiCorrectionPreview.blank}</p>
-                      <p className="text-[10px] text-muted-foreground">Em branco</p>
-                    </div>
-                  </div>
-                  <Progress value={aiCorrectionPreview.score} className="h-2 mt-3" />
-                  <p className="text-[10px] text-muted-foreground mt-2">Revise as respostas abaixo. Verde = acerto, Vermelho = erro em relação ao gabarito.</p>
-                </CardContent>
-              </Card>
-            )}
+            <AnimatePresence>
+              {aiCorrectionPreview && Object.keys(answerKey).length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                >
+                  <Card className="border-emerald-500/40 bg-emerald-500/5">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between mb-4">
+                        <p className="font-bold text-sm flex items-center gap-2 text-emerald-700">
+                          <CheckCircle2 className="h-4 w-4" /> Leitura da IA Concluída
+                        </p>
+                        <Badge className="bg-emerald-500 text-white font-bold">{aiCorrectionPreview.score}%</Badge>
+                      </div>
+                      <div className="grid grid-cols-3 gap-4 text-center">
+                        <div className="p-2 rounded-lg bg-background border border-emerald-100">
+                          <p className="text-xl font-bold text-emerald-600">{aiCorrectionPreview.correct}</p>
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase">Acertos</p>
+                        </div>
+                        <div className="p-2 rounded-lg bg-background border border-emerald-100">
+                          <p className="text-xl font-bold text-destructive">{aiCorrectionPreview.wrong}</p>
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase">Erros</p>
+                        </div>
+                        <div className="p-2 rounded-lg bg-background border border-emerald-100">
+                          <p className="text-xl font-bold text-muted-foreground">{aiCorrectionPreview.blank}</p>
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase">Em Branco</p>
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-muted-foreground mt-3 font-medium text-center italic">
+                        As respostas foram preenchidas automaticamente abaixo. Verifique antes de salvar.
+                      </p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <Separator />
-            <div>
-              <Label className="text-sm font-semibold mb-2 block">
-                Respostas ({totalQ} questões) — Gabarito: {Object.keys(answerKey).length > 0 ? "✓ Disponível" : "⚠ Não cadastrado"}
-              </Label>
-              <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+            
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <Label className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                  Lançamento de Respostas ({totalQ})
+                </Label>
+                {Object.keys(answerKey).length > 0 ? (
+                  <Badge variant="outline" className="text-[10px] font-bold bg-emerald-50 text-emerald-600 border-emerald-200">
+                    <CheckCircle2 className="h-3 w-3 mr-1" /> Gabarito Ativo
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-[10px] font-bold bg-amber-50 text-amber-600 border-amber-200">
+                    <Info className="h-3 w-3 mr-1" /> Gabarito Pendente
+                  </Badge>
+                )}
+              </div>
+              
+              <div className="grid grid-cols-5 sm:grid-cols-10 gap-x-2 gap-y-3">
                 {questionSubjects.map(({ num, subject }) => {
                   const studentAns = manualAnswers[String(num)]?.toUpperCase();
                   const correctAns = answerKey[num];
                   const isCorrect = studentAns && correctAns && studentAns === correctAns;
                   const isWrong = studentAns && correctAns && studentAns !== correctAns;
                   
-                    return (
-                      <div key={num} className="space-y-0.5">
-                        <Label className="text-[10px] text-muted-foreground block text-center" title={subject}>{num}</Label>
-                        <Input
-                          className={`text-center h-8 text-xs uppercase px-1 ${
-                            isCorrect ? "border-green-500 bg-green-50 dark:bg-green-900/20" : 
-                            isWrong ? "border-red-500 bg-red-50 dark:bg-red-900/20" : ""
-                          }`}
-                          maxLength={1}
-                          value={manualAnswers[String(num)] || ""}
-                          onChange={(e) => setManualAnswers(prev => ({ ...prev, [String(num)]: e.target.value.toUpperCase() }))}
-                          placeholder="—"
-                          title={correctAns ? `Gabarito: ${correctAns}` : "Sem gabarito"}
-                        />
-                        {isWrong && correctAns && (
-                          <p className="text-[9px] text-center text-green-600 font-bold">{correctAns}</p>
-                        )}
-                      </div>
-                    );
+                  return (
+                    <div key={num} className="space-y-1">
+                      <Label className="text-[10px] font-bold text-muted-foreground block text-center truncate" title={subject}>
+                        Q{num}
+                      </Label>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Input
+                              className={cn(
+                                "text-center h-9 text-sm font-bold uppercase p-0 focus-visible:ring-primary transition-all rounded-md shadow-none",
+                                isCorrect ? "border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20" : 
+                                isWrong ? "border-destructive bg-destructive/5 text-destructive dark:bg-destructive/10" : "bg-muted/40 border-border/60"
+                              )}
+                              maxLength={1}
+                              value={manualAnswers[String(num)] || ""}
+                              onChange={(e) => setManualAnswers(prev => ({ ...prev, [String(num)]: e.target.value.toUpperCase() }))}
+                              placeholder="—"
+                            />
+                          </TooltipTrigger>
+                          <TooltipContent className="text-[10px]">
+                            {subject}{correctAns ? ` • Gabarito: ${correctAns}` : ""}
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                      {isWrong && correctAns && (
+                        <p className="text-[9px] text-center text-emerald-600 font-bold animate-in fade-in zoom-in">{correctAns}</p>
+                      )}
+                    </div>
+                  );
                 })}
               </div>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAddDialogOpen(false)}>Cancelar</Button>
-            <Button onClick={gradeAndSave} disabled={saving || aiProcessing} className="gap-2">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Corrigir e Salvar
+          <DialogFooter className="bg-muted/30 p-4 -m-6 mt-6 rounded-b-lg border-t border-border/60">
+            <Button variant="ghost" onClick={() => setAddDialogOpen(false)} className="font-bold">Cancelar</Button>
+            <Button onClick={gradeAndSave} disabled={saving || aiProcessing} className="gap-2 font-bold px-6 shadow-md">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} 
+              Confirmar e Salvar
             </Button>
           </DialogFooter>
         </DialogContent>

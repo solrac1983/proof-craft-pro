@@ -231,87 +231,93 @@ export default function SimuladosPage() {
       </div>
 
       {/* Toolbar */}
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
           {/* Search */}
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
+          <div className="relative w-full md:w-[320px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Buscar título, disciplina, professor ou turma..."
+              placeholder="Buscar título, disciplina..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
+              className="pl-9 bg-card border-border/60 focus:border-primary/50 transition-all rounded-lg"
             />
           </div>
 
-          {/* Sort */}
-          <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
-            <SelectTrigger className="w-[140px]">
-              <ArrowUpDown className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {sortOptions.map((s) => (
-                <SelectItem key={s.value} value={s.value}>
-                  {s.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            {/* Sort */}
+            <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
+              <SelectTrigger className="w-[140px] bg-card rounded-lg">
+                <ArrowUpDown className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {sortOptions.map((s) => (
+                  <SelectItem key={s.value} value={s.value}>
+                    {s.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
-            title={sortDir === "asc" ? "Crescente" : "Decrescente"}
-          >
-            {sortDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
-          </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="bg-card rounded-lg"
+              onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+              title={sortDir === "asc" ? "Crescente" : "Decrescente"}
+            >
+              {sortDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+            </Button>
 
-          {/* View toggle */}
-          <div className="flex rounded-md border border-border overflow-hidden ml-auto">
-            <button
-              onClick={() => setViewMode("grid")}
-              className={cn(
-                "p-2 transition-colors",
-                viewMode === "grid"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:bg-secondary"
-              )}
-            >
-              <LayoutGrid className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setViewMode("list")}
-              className={cn(
-                "p-2 transition-colors",
-                viewMode === "list"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:bg-secondary"
-              )}
-            >
-              <List className="h-4 w-4" />
-            </button>
+            {/* View toggle */}
+            <div className="flex rounded-lg border border-border overflow-hidden ml-auto">
+              <button
+                onClick={() => setViewMode("grid")}
+                className={cn(
+                  "p-2 transition-colors",
+                  viewMode === "grid"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-muted-foreground hover:bg-muted"
+                )}
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => setViewMode("list")}
+                className={cn(
+                  "p-2 transition-colors",
+                  viewMode === "list"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-muted-foreground hover:bg-muted"
+                )}
+              >
+                <List className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Status pills */}
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {statusFilters.map((sf) => (
             <button
               key={sf.value}
               onClick={() => setStatusFilter(sf.value)}
               className={cn(
-                "px-3 py-1.5 rounded-full text-xs font-medium transition-colors",
+                "px-4 py-1.5 rounded-full text-xs font-semibold transition-all border",
                 statusFilter === sf.value
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                  ? "bg-primary border-primary text-primary-foreground shadow-sm scale-105"
+                  : "bg-card border-border text-muted-foreground hover:border-primary/30 hover:text-foreground"
               )}
             >
               {sf.label}
               {sf.value !== "all" && (
-                <span className="ml-1 opacity-70">
-                  ({simulados.filter((s) => s.status === sf.value).length})
+                <span className={cn(
+                  "ml-1.5 px-1.5 py-0.5 rounded-full text-[10px]",
+                  statusFilter === sf.value ? "bg-primary-foreground/20 text-white" : "bg-muted text-muted-foreground"
+                )}>
+                  {simulados.filter((s) => s.status === sf.value).length}
                 </span>
               )}
             </button>

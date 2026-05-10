@@ -173,8 +173,8 @@ export const Pagination = Extension.create<PaginationOptions>({
        */
       const calcBreakMetrics = (used: number) => {
         const remaining = Math.max(0, contentHeightPx - used)
-        const fillHeight = remaining + reservedBottom + padBottom
-        const nextTopHeight = padTop + reservedTop
+        const fillHeight = remaining + reservedBottom
+        const nextTopHeight = reservedTop
         return {
           fillHeight,
           gapHeight: pageGap,

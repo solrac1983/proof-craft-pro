@@ -54,71 +54,103 @@ export default function SimuladoCard({
   const allApproved = sim.subjects.every((s) => s.status === "approved");
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex items-center justify-between px-5 py-4 hover:bg-muted/30 transition-colors">
-        <button
-          className="flex items-center gap-3 min-w-0 flex-1 text-left"
-          onClick={onToggle}
-        >
-          <FileText className="h-5 w-5 text-primary flex-shrink-0" />
-          <div className="min-w-0">
-            <p className="font-semibold text-sm truncate">{sim.title}</p>
-            <p className="text-xs text-muted-foreground">
-              {sim.class_groups.join(", ")} · {total} disciplina(s) · Prazo: {sim.deadline || "—"}
-            </p>
+    <Card className="overflow-hidden border-border/60 shadow-sm hover:shadow-md transition-all duration-300">
+      <div 
+        className={cn(
+          "flex flex-col sm:flex-row sm:items-center justify-between px-5 py-4 cursor-pointer transition-colors gap-4",
+          isExpanded ? "bg-muted/30" : "hover:bg-muted/10"
+        )}
+        onClick={onToggle}
+      >
+        <div className="flex items-center gap-4 min-w-0 flex-1">
+          <div className={cn(
+            "p-2.5 rounded-xl flex-shrink-0",
+            sim.status === "complete" ? "bg-emerald-500/10 text-emerald-600" : 
+            sim.status === "in_progress" ? "bg-amber-500/10 text-amber-600" :
+            "bg-blue-500/10 text-primary"
+          )}>
+            <FileText className="h-5 w-5" />
           </div>
-        </button>
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <Badge className={statusColors[sim.status]}>{statusLabels[sim.status]}</Badge>
-          <span className="text-xs text-muted-foreground">{submitted}/{total} enviadas</span>
+          <div className="min-w-0">
+            <h3 className="font-bold text-base text-foreground tracking-tight truncate">{sim.title}</h3>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
+              <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                <LayoutGrid className="h-3 w-3" /> {sim.class_groups.join(", ")}
+              </span>
+              <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                <ClipboardList className="h-3 w-3" /> {total} disciplinas
+              </span>
+              <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                <Clock className="h-3 w-3" /> {sim.deadline || "—"}
+              </span>
+            </div>
+          </div>
+        </div>
 
-          {isCoordinator && (
-            <>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                title="Editar simulado"
-                onClick={(e) => { e.stopPropagation(); onEdit?.(sim); }}
-              >
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 text-destructive hover:text-destructive"
-                    title="Excluir simulado"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Excluir simulado?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Tem certeza que deseja excluir "{sim.title}"? Esta ação não pode ser desfeita e todas as disciplinas e resultados associados serão removidos.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction
-                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      onClick={() => onDelete?.(sim)}
+        <div className="flex items-center justify-between sm:justify-end gap-3 flex-shrink-0">
+          <div className="flex flex-col items-end gap-1.5 mr-2">
+            <Badge className={cn("px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider", statusColors[sim.status])}>
+              {statusLabels[sim.status]}
+            </Badge>
+            <div className="flex items-center gap-2">
+              <div className="w-20 h-1.5 bg-muted rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-primary transition-all duration-500" 
+                  style={{ width: `${(submitted / total) * 100}%` }}
+                />
+              </div>
+              <span className="text-[10px] font-bold text-muted-foreground whitespace-nowrap">{submitted}/{total}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1">
+            {isCoordinator && (
+              <div className="flex items-center bg-muted/50 rounded-lg p-0.5 mr-1" onClick={(e) => e.stopPropagation()}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 rounded-md hover:bg-card hover:text-primary transition-all"
+                  title="Editar simulado"
+                  onClick={() => onEdit?.(sim)}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 rounded-md hover:bg-card hover:text-destructive transition-all"
+                      title="Excluir simulado"
                     >
-                      Excluir
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </>
-          )}
-
-          <button onClick={onToggle} className="p-1">
-            {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-          </button>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Excluir simulado?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Tem certeza que deseja excluir "{sim.title}"? Esta ação não pode ser desfeita e todas as disciplinas e resultados associados serão removidos.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        onClick={() => onDelete?.(sim)}
+                      >
+                        Excluir
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+            )}
+            
+            <div className="p-1.5 rounded-full hover:bg-muted transition-colors">
+              {isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+            </div>
+          </div>
         </div>
       </div>
 

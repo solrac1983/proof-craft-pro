@@ -73,8 +73,16 @@ export function RichEditor({ content = "", onChange, placeholder = "Comece a esc
   const { profile } = useAuth();
   const [zoom, setZoom] = useState(100);
   const [showRuler, setShowRuler] = useState(true);
-  const [marginLeft, setMarginLeft] = useState(38);
-  const [marginRight, setMarginRight] = useState(38);
+  
+  // Initialize margins from persisted settings or defaults
+  const initialSettings = useMemo(() => loadPageSettings(documentId), [documentId]);
+  const mmToPx = (mm: number) => Math.round((mm / 10) * 37.7952755906);
+
+  const [marginLeft, setMarginLeft] = useState(() => mmToPx(initialSettings.marginLeftMm));
+  const [marginRight, setMarginRight] = useState(() => mmToPx(initialSettings.marginRightMm));
+  const [marginTop, setMarginTop] = useState(() => mmToPx(initialSettings.marginTopMm));
+  const [marginBottom, setMarginBottom] = useState(() => mmToPx(initialSettings.marginBottomMm));
+
   const [firstLineIndent, setFirstLineIndent] = useState(0);
   const [hangingIndent, setHangingIndent] = useState(0);
   const [tabStops, setTabStops] = useState<TabStop[]>([]);

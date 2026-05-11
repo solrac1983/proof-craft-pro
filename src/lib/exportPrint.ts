@@ -3,6 +3,7 @@
  * Clones the live DOM, bakes computed styles inline, and opens
  * a print-ready window with all formatting preserved.
  */
+import { sanitizeHtml } from "./sanitization";
 
 const BAKE_PROPS = [
   "font-family", "font-size", "font-weight", "font-style",

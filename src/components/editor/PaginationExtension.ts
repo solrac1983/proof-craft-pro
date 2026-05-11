@@ -184,14 +184,15 @@ export const Pagination = Extension.create<PaginationOptions>({
        */
       const calcBreakMetrics = (used: number) => {
         const remaining = Math.max(0, contentHeightPx - used)
-        const fillHeight = remaining + padBottom + reservedBottom
-        const nextTopHeight = padTop + reservedTop
+        const fillHeight = remaining
+        const gapHeight = pageGap
+        const nextTopHeight = 0 // Next page content will naturally follow after break widget
         return {
           fillHeight,
           gapHeight: pageGap,
           nextTopHeight,
-          separatorTop: fillHeight + pageGap / 2,
-          totalHeight: fillHeight + pageGap + nextTopHeight,
+          separatorTop: fillHeight + padBottom + reservedBottom + pageGap / 2,
+          totalHeight: fillHeight + padBottom + reservedBottom + pageGap + padTop + reservedTop,
         }
       }
 

@@ -211,6 +211,8 @@ export const Pagination = Extension.create<PaginationOptions>({
             const el = document.createElement('div')
             el.className = 'page-break-widget'
             el.style.height = `${metrics.totalHeight}px`
+            el.style.width = `calc(100% + ${cs.paddingLeft} + ${cs.paddingRight})`
+            el.style.marginLeft = `calc(-1 * ${cs.paddingLeft})`
             el.style.setProperty('--page-break-fill', `${metrics.fillHeight}px`)
             el.style.setProperty('--page-break-gap', `${metrics.gapHeight}px`)
             el.style.setProperty('--page-break-next-top', `${metrics.nextTopHeight}px`)

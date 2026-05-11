@@ -115,8 +115,8 @@ export const QuestionBlock = Node.create({
     return [
       new Plugin({
         key: renumberKey,
-        appendTransaction: (transactions, _old, newState) => {
-          if (!transactions.some((t) => t.docChanged)) return null;
+        appendTransaction: (transactions, oldState, newState) => {
+          if (!transactions.some((t) => t.docChanged) || oldState.doc.content.eq(newState.doc.content)) return null;
           const updates: { pos: number; number: number; id: string }[] = [];
           let n = 0;
           newState.doc.descendants((node, pos) => {

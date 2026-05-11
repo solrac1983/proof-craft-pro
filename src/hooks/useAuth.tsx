@@ -79,29 +79,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    let initialized = false;
     let lastUserId: string | null = null;
+    let isMounted = true;
 
     const handleSession = (session: Session | null) => {
+      if (!isMounted) return;
+      
       setSession(session);
       setUser(session?.user ?? null);
       const uid = session?.user?.id ?? null;
 
       if (uid) {
-        // Skip duplicate fetch if same user already loaded
-        if (uid === lastUserId && initialized) {
+        if (uid === lastUserId) {
           setLoading(false);
           return;
         }
         lastUserId = uid;
-        initialized = true;
-        // Defer to avoid deadlock with supabase-js internal lock
-        setTimeout(() => {
-          fetchProfileAndRole(uid).finally(() => setLoading(false));
-        }, 0);
+        fetchProfileAndRole(uid).finally(() => {
+          if (isMounted) setLoading(false);
+        });
       } else {
         lastUserId = null;
-        initialized = true;
         setProfile(null);
         setRole(null);
         setBillingBlocked(false);
@@ -111,15 +109,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    // Set up auth state listener FIRST
+    // Get initial session and start listener
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      handleSession(session);
+    });
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => handleSession(session)
     );
 
-    // Then get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => handleSession(session));
-
-    return () => subscription.unsubscribe();
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signOut = async () => {

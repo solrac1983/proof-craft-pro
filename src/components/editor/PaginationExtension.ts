@@ -214,9 +214,9 @@ export const Pagination = Extension.create<PaginationOptions>({
             el.style.height = `${metrics.totalHeight}px`
             el.style.width = `calc(100% + ${cs.paddingLeft} + ${cs.paddingRight})`
             el.style.marginLeft = `calc(-1 * ${cs.paddingLeft})`
-            el.style.setProperty('--page-break-fill', `${metrics.fillHeight}px`)
+            el.style.setProperty('--page-break-fill', `${metrics.fillHeight + padBottom + reservedBottom}px`)
             el.style.setProperty('--page-break-gap', `${metrics.gapHeight}px`)
-            el.style.setProperty('--page-break-next-top', `${metrics.nextTopHeight}px`)
+            el.style.setProperty('--page-break-next-top', `${padTop + reservedTop}px`)
             el.style.setProperty('--page-break-separator-top', `${metrics.separatorTop}px`)
             const sep = document.createElement('div')
             sep.className = 'page-separator-line'

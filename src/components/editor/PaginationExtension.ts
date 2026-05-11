@@ -392,6 +392,9 @@ export const Pagination = Extension.create<PaginationOptions>({
                   const el = document.createElement('div')
                   el.className = 'page-trailing-spacer'
                   el.style.height = `${remaining + padBottom + reservedBottom}px`
+                  el.style.width = `calc(100% + ${cs.paddingLeft} + ${cs.paddingRight})`
+                  el.style.marginLeft = `calc(-1 * ${cs.paddingLeft})`
+                  el.style.backgroundColor = 'white'
                   el.style.pointerEvents = 'none'
                   el.style.userSelect = 'none'
                   return el

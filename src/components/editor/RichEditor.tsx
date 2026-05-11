@@ -50,6 +50,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { showInvokeError, showInvokeSuccess } from "@/lib/invokeFunction";
 import { VersionHistoryDialog } from "./VersionHistoryDialog";
 import { loadPageSettings, DEFAULT_PAGE_SETTINGS } from "./PageSettingsPanel";
+import { sanitizeHtml } from "@/lib/sanitization";
 
 interface RichEditorProps {
   content?: string;
@@ -200,7 +201,9 @@ export function RichEditor({ content = "", onChange, placeholder = "Comece a esc
     ],
     content: isCollaborative ? undefined : content,
     onUpdate: ({ editor }) => {
-      onChange?.(editor.getHTML());
+      const rawHtml = editor.getHTML();
+      const cleanHtml = sanitizeHtml(rawHtml);
+      onChange?.(cleanHtml);
       setEditorTick((t) => (t + 1) % 1_000_000);
       // Broadcast typing state
       if (isCollaborative && providerRef.current) {

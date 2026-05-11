@@ -3,6 +3,7 @@
  * Clones the live DOM, bakes computed styles inline, and opens
  * a print-ready window with all formatting preserved.
  */
+import { sanitizeHtml } from "./sanitization";
 
 const BAKE_PROPS = [
   "font-family", "font-size", "font-weight", "font-style",
@@ -171,7 +172,9 @@ function cloneAndBake(): { html: string; dataColumns: string; dataTemplate: stri
     const clone = editorEl.cloneNode(true) as HTMLElement;
     bakeStyles(editorEl as HTMLElement, clone);
     cleanClone(clone);
-    return { html: clone.innerHTML, dataColumns: "1", dataTemplate: "" };
+    const sanitizedHtml = sanitizeHtml(clone.innerHTML);
+    return { html: sanitizedHtml, dataColumns: "1", dataTemplate: "" };
+
   }
 
   const clone = examElement.cloneNode(true) as HTMLElement;
@@ -198,6 +201,8 @@ function cloneAndBake(): { html: string; dataColumns: string; dataTemplate: stri
 
   // The clone IS the .exam-page element. It already contains .tiptap/.ProseMirror inside.
   // Just append the clone directly — do NOT create a redundant wrapper.
+  const sanitizedHtml = sanitizeHtml(clone.innerHTML);
+  clone.innerHTML = sanitizedHtml;
   wrapClone.appendChild(clone);
 
   return { html: wrapClone.outerHTML, dataColumns, dataTemplate };

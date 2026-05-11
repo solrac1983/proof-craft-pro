@@ -121,7 +121,6 @@ const SimuladoListItem = memo(({
   );
 });
 
-// @ts-ignore - Already defined above
 export default function SimuladosPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();

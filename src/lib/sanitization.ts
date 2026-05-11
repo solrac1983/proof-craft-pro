@@ -27,7 +27,6 @@ export function sanitizeHtml(html: string): string {
     // Force target="_blank" on links for security
     ADD_ATTR: ["target"],
     FORBID_ATTR: ["onerror", "onclick", "onload"],
-    FORCE_INDENT: true,
   });
 }
 

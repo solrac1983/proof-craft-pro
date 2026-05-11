@@ -93,7 +93,29 @@ export function useSimulados() {
     const from = pageNum * PAGE_SIZE;
     const to = from + PAGE_SIZE - 1;
 
-    // For professors, find their teacher_id by email first
+    // Parallelize count and data fetching
+    const [countResponse, simResponse] = await Promise.all([
+      supabase.from("simulados").select("*", { count: "exact", head: true }),
+      supabase.from("simulados").select("*").order("created_at", { ascending: false }).range(from, to)
+    ]);
+
+    const count = countResponse.count;
+    const simData = simResponse.data;
+    const simError = simResponse.error;
+
+    if (simError) {
+      console.error("Error fetching simulados:", simError);
+      setLoading(false);
+      return;
+    }
+
+    setTotalCount(count || 0);
+    const rows = simData || [];
+    setHasMore(rows.length === PAGE_SIZE && from + rows.length < (count || 0));
+
+    const simIds = rows.map((s: any) => s.id);
+
+    // Optimize professor role lookup if needed, but keeping logic consistent
     let professorTeacherId: string | null = null;
     if (role === "professor" && profile?.email) {
       const { data: teacherRow } = await supabase
@@ -104,35 +126,11 @@ export function useSimulados() {
       professorTeacherId = teacherRow?.id || null;
     }
 
-    // Get count
-    const { count } = await supabase
-      .from("simulados")
-      .select("*", { count: "exact", head: true });
-    
-    setTotalCount(count || 0);
-
-    const { data: simData, error: simError } = await supabase
-      .from("simulados")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .range(from, to);
-
-    if (simError) {
-      console.error("Error fetching simulados:", simError);
-      setLoading(false);
-      return;
-    }
-
-    const rows = simData || [];
-    setHasMore(rows.length === PAGE_SIZE && from + rows.length < (count || 0));
-
-    const simIds = rows.map((s: any) => s.id);
-
     let subjectsData: any[] = [];
     if (simIds.length > 0) {
       const { data: subs } = await supabase
         .from("simulado_subjects")
-        .select("*, teachers(id, name)")
+        .select("id, simulado_id, subject_name, question_count, type, teacher_id, sort_order, status, revision_notes, created_at, updated_at, teachers(id, name)")
         .in("simulado_id", simIds)
         .order("sort_order", { ascending: true });
       subjectsData = subs || [];
@@ -172,7 +170,6 @@ export function useSimulados() {
     }));
 
     let result = mapped;
-    // For professors, filter to only show simulados that have at least one subject assigned to them
     if (role === "professor" && professorTeacherId) {
       result = mapped
         .map((sim) => ({
@@ -219,10 +216,13 @@ export function useSimulados() {
   }, [user]);
 
   useEffect(() => {
-    fetchSimulados(0);
-    fetchTeachers();
-    fetchClassGroups();
-    fetchSubjects();
+    // Initial fetch of everything in parallel
+    Promise.all([
+      fetchSimulados(0),
+      fetchTeachers(),
+      fetchClassGroups(),
+      fetchSubjects()
+    ]);
 
     // Debounce realtime events to avoid cascading refetches under load
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;

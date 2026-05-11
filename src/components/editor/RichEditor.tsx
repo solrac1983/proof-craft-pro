@@ -49,6 +49,7 @@ import { invokeFunction } from "@/lib/invokeFunction";
 import { useAuth } from "@/hooks/useAuth";
 import { showInvokeError, showInvokeSuccess } from "@/lib/invokeFunction";
 import { VersionHistoryDialog } from "./VersionHistoryDialog";
+import { loadPageSettings, DEFAULT_PAGE_SETTINGS } from "./PageSettingsPanel";
 
 interface RichEditorProps {
   content?: string;

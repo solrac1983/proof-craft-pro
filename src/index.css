@@ -481,15 +481,16 @@
   word-wrap: break-word;
   word-break: break-word;
   white-space: normal;
-  /* Apply margins to each block since container padding is 0 */
-  padding-left: var(--page-pad-left);
-  padding-right: var(--page-pad-right);
+  /* Reset margins for blocks since we'll use container padding */
+  margin-left: 0;
+  margin-right: 0;
 }
 
-/* Ensure the first element on a page respects the top margin */
-.exam-page .tiptap > *:first-child,
-.exam-page .ProseMirror > *:first-child {
-  margin-top: var(--page-pad-top) !important;
+/* Ensure blocks don't have double padding */
+.exam-page .tiptap p,
+.exam-page .ProseMirror p {
+  padding-left: 0;
+  padding-right: 0;
 }
 
 /* ─── Body typography — uses shared editor tokens ─── */

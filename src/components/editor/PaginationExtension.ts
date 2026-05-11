@@ -136,9 +136,15 @@ export const Pagination = Extension.create<PaginationOptions>({
 
       // Read padding from the actual DOM so margin changes are respected
       const cs = window.getComputedStyle(pm)
-      const padTop = parseFloat(cs.paddingTop || '0') || options.pagePaddingTopPx
-      const padBottom = parseFloat(cs.paddingBottom || '0') || options.pagePaddingBottomPx
+      
+      // We read from CSS variables set by applyPageSettings to ensure perfect sync
+      const varPadTop = parseFloat(cs.getPropertyValue('--page-pad-top') || '0')
+      const varPadBottom = parseFloat(cs.getPropertyValue('--page-pad-bottom') || '0')
+      
+      const padTop = varPadTop || options.pagePaddingTopPx
+      const padBottom = varPadBottom || options.pagePaddingBottomPx
       const pageGap = parseFloat(cs.getPropertyValue('--page-gap') || '') || options.pageGapPx
+      
       // Read A4 page height from CSS variable so visual sheet & pagination math
       // stay perfectly in sync (var resolves to px after browser conversion).
       const pageHVar = cs.getPropertyValue('--page-h').trim()
@@ -147,9 +153,14 @@ export const Pagination = Extension.create<PaginationOptions>({
         const measured = measurePageHeightPx(pageHVar)
         if (measured > 0) pageHeightPx = measured
       }
+      
       // Reserve space for header/footer overlays via CSS vars (set by RichEditor)
       const reservedTop = parseFloat(cs.getPropertyValue('--page-reserved-top') || '0') || 0
       const reservedBottom = parseFloat(cs.getPropertyValue('--page-reserved-bottom') || '0') || 0
+      
+      // IMPORTANT: The editor padding must NOT be added twice. 
+      // usedHeight is computed based on block offsets. 
+      // The content area height is the total page height minus vertical margins and reserved areas.
       const contentHeightPx = Math.max(
         80,
         pageHeightPx - padTop - padBottom - reservedTop - reservedBottom,

@@ -191,7 +191,7 @@ export const Pagination = Extension.create<PaginationOptions>({
           fillHeight,
           gapHeight: pageGap,
           nextTopHeight,
-          separatorTop: fillHeight + padBottom + reservedBottom + pageGap / 2,
+          separatorTop: fillHeight + padBottom + reservedBottom + (pageGap / 2) - 0.5,
           totalHeight: fillHeight + padBottom + reservedBottom + pageGap + padTop + reservedTop,
         }
       }

@@ -4,6 +4,8 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { validateFormula, sanitizeFormula } from "@/lib/sanitization";
 import { ObjectToolbar, floatStyles, type ObjectFloat } from "./ObjectToolbar";
 
 function KatexRender({ formula, display = false, style }: { formula: string; display?: boolean; style?: React.CSSProperties }) {
@@ -55,7 +57,12 @@ function KatexNodeView({ node, updateAttributes, selected }: any) {
   }, [editing, formula, displayMode]);
 
   const handleSave = () => {
-    updateAttributes({ formula, display: displayMode });
+    if (!validateFormula(formula)) {
+      toast.error("Fórmula LaTeX inválida. Verifique os colchetes e a sintaxe.");
+      return;
+    }
+    const cleanFormula = sanitizeFormula(formula);
+    updateAttributes({ formula: cleanFormula, display: displayMode });
     setEditing(false);
   };
 

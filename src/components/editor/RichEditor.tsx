@@ -309,10 +309,8 @@ export function RichEditor({ content = "", onChange, placeholder = "Comece a esc
     tiptapEl.style.setProperty('--page-reserved-top', `${reservedTop}px`);
     tiptapEl.style.setProperty('--page-reserved-bottom', `${reservedBottom}px`);
 
-    tiptapEl.style.setProperty('padding-left', `${marginLeft}px`, 'important');
-    tiptapEl.style.setProperty('padding-right', `${marginRight}px`, 'important');
-    tiptapEl.style.setProperty('padding-top', `${marginTop}px`, 'important');
-    tiptapEl.style.setProperty('padding-bottom', `${marginBottom}px`, 'important');
+    // Padding is now handled by index.css using the CSS variables above
+    // to ensure consistency between visual sheets and the editor surface.
 
     if (examPageRef.current) {
       examPageRef.current.style.setProperty('--page-pad-left', `${marginLeft}px`);

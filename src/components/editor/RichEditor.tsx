@@ -192,9 +192,9 @@ export function RichEditor({ content = "", onChange, placeholder = "Comece a esc
       QuestionBlock, QuestionStem, AlternativeList, AlternativeItem,
       Pagination.configure({
         pageHeightPx: 29.7 * 37.7952755906,
-        pagePaddingTopPx: 1 * 37.7952755906,
-        pagePaddingBottomPx: 1 * 37.7952755906,
-        pageGapPx: 20,
+        pagePaddingTopPx: mmToPx(initialSettings.marginTopMm),
+        pagePaddingBottomPx: mmToPx(initialSettings.marginBottomMm),
+        pageGapPx: initialSettings.pageGapPx,
       }),
       ...collabExtensions,
     ],

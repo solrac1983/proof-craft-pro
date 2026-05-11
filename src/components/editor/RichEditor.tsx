@@ -302,10 +302,10 @@ export function RichEditor({ content = "", onChange, placeholder = "Comece a esc
     tiptapEl.style.setProperty('--page-reserved-top', `${reservedTop}px`);
     tiptapEl.style.setProperty('--page-reserved-bottom', `${reservedBottom}px`);
 
-    tiptapEl.style.paddingLeft = `${marginLeft}px`;
-    tiptapEl.style.paddingRight = `${marginRight}px`;
-    tiptapEl.style.paddingTop = `${marginTop}px`;
-    tiptapEl.style.paddingBottom = `${marginBottom}px`;
+    tiptapEl.style.setProperty('padding-left', `${marginLeft}px`, 'important');
+    tiptapEl.style.setProperty('padding-right', `${marginRight}px`, 'important');
+    tiptapEl.style.setProperty('padding-top', `${marginTop}px`, 'important');
+    tiptapEl.style.setProperty('padding-bottom', `${marginBottom}px`, 'important');
 
     if (examPageRef.current) {
       examPageRef.current.style.setProperty('--page-pad-left', `${marginLeft}px`);

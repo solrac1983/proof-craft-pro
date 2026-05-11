@@ -200,6 +200,7 @@
   --page-h: 297mm;
   --page-gap: 20px;
   width: var(--page-w);
+  height: auto;
   min-height: var(--page-h);
   max-width: 100%;
   overflow-x: hidden;
@@ -307,6 +308,7 @@
   background-attachment: local;
   background-color: transparent;
   background-repeat: repeat-y;
+  background-size: 100% var(--page-cycle);
 }
 
 .dark .exam-page .tiptap::before,

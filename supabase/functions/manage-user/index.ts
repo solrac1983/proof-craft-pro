@@ -107,11 +107,16 @@ Deno.serve(async (req) => {
     }
 
     const callerId = claimsData.claims.sub;
-    const { data: callerRole } = await callerClient
+    const { data: callerRole, error: roleFetchErr } = await supabase
       .from("user_roles")
       .select("role")
       .eq("user_id", callerId)
       .maybeSingle();
+
+    if (roleFetchErr) {
+      console.error("[manage-user] error fetching caller role:", roleFetchErr);
+      return errorResponse("INTERNAL_ERROR");
+    }
 
     if (callerRole?.role !== "super_admin") {
       return errorResponse("FORBIDDEN");

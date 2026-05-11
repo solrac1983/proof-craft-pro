@@ -201,7 +201,9 @@ export function RichEditor({ content = "", onChange, placeholder = "Comece a esc
     ],
     content: isCollaborative ? undefined : content,
     onUpdate: ({ editor }) => {
-      onChange?.(editor.getHTML());
+      const rawHtml = editor.getHTML();
+      const cleanHtml = sanitizeHtml(rawHtml);
+      onChange?.(cleanHtml);
       setEditorTick((t) => (t + 1) % 1_000_000);
       // Broadcast typing state
       if (isCollaborative && providerRef.current) {

@@ -338,6 +338,9 @@
       var(--page-color, white) calc(var(--page-break-fill) + var(--page-break-gap)),
       var(--page-color, white) 100%
     );
+  box-shadow: 
+    0 -1px 0 0 var(--page-sep, hsl(0 0% 75%)) inset,
+    0 calc(var(--page-break-fill) + var(--page-break-gap) + 1px) 0 0 var(--page-sep, hsl(0 0% 75%)) inset;
 }
 
 /* Subtle "click to add page" hint line — Word style */

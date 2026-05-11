@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { sanitizeHtml } from "../_shared/sanitization.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -244,8 +245,26 @@ Gere exatamente ${qty} questões.`;
       }
     }
 
-    // Sanitize the answer field for objetiva: ensure it's a single letter A-E
+    // Sanitize and validate questions
     questions = questions.map((q: any) => {
+      // 1. Sanitize HTML content
+      if (typeof q.content === "string") {
+        q.content = sanitizeHtml(q.content);
+      }
+
+      // 2. Sanitize options (for objetiva)
+      if (Array.isArray(q.options)) {
+        q.options = q.options.map((opt: any) => 
+          typeof opt === "string" ? sanitizeHtml(opt) : opt
+        );
+      }
+
+      // 3. Sanitize explanation
+      if (typeof q.explanation === "string") {
+        q.explanation = sanitizeHtml(q.explanation);
+      }
+
+      // 4. Sanitize and validate answer field
       if (q?.type === "objetiva" && typeof q.answer === "string") {
         const letter = q.answer.trim().match(/^[A-E]/i)?.[0]?.toUpperCase();
         if (letter) q.answer = letter;

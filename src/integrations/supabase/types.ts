@@ -1559,6 +1559,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      basic_sanitize_html: { Args: { html: string }; Returns: string }
       check_and_block_overdue_companies: { Args: never; Returns: undefined }
       get_my_company_id: { Args: never; Returns: string }
       get_user_role: {

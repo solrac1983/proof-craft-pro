@@ -49,6 +49,7 @@ import { invokeFunction } from "@/lib/invokeFunction";
 import { useAuth } from "@/hooks/useAuth";
 import { showInvokeError, showInvokeSuccess } from "@/lib/invokeFunction";
 import { VersionHistoryDialog } from "./VersionHistoryDialog";
+import { loadPageSettings, DEFAULT_PAGE_SETTINGS } from "./PageSettingsPanel";
 
 interface RichEditorProps {
   content?: string;
@@ -72,8 +73,16 @@ export function RichEditor({ content = "", onChange, placeholder = "Comece a esc
   const { profile } = useAuth();
   const [zoom, setZoom] = useState(100);
   const [showRuler, setShowRuler] = useState(true);
-  const [marginLeft, setMarginLeft] = useState(38);
-  const [marginRight, setMarginRight] = useState(38);
+  
+  // Initialize margins from persisted settings or defaults
+  const initialSettings = useMemo(() => loadPageSettings(documentId), [documentId]);
+  const mmToPx = (mm: number) => Math.round((mm / 10) * 37.7952755906);
+
+  const [marginLeft, setMarginLeft] = useState(() => mmToPx(initialSettings.marginLeftMm));
+  const [marginRight, setMarginRight] = useState(() => mmToPx(initialSettings.marginRightMm));
+  const [marginTop, setMarginTop] = useState(() => mmToPx(initialSettings.marginTopMm));
+  const [marginBottom, setMarginBottom] = useState(() => mmToPx(initialSettings.marginBottomMm));
+
   const [firstLineIndent, setFirstLineIndent] = useState(0);
   const [hangingIndent, setHangingIndent] = useState(0);
   const [tabStops, setTabStops] = useState<TabStop[]>([]);
@@ -183,9 +192,9 @@ export function RichEditor({ content = "", onChange, placeholder = "Comece a esc
       QuestionBlock, QuestionStem, AlternativeList, AlternativeItem,
       Pagination.configure({
         pageHeightPx: 29.7 * 37.7952755906,
-        pagePaddingTopPx: 1 * 37.7952755906,
-        pagePaddingBottomPx: 1 * 37.7952755906,
-        pageGapPx: 20,
+        pagePaddingTopPx: mmToPx(initialSettings.marginTopMm),
+        pagePaddingBottomPx: mmToPx(initialSettings.marginBottomMm),
+        pageGapPx: initialSettings.pageGapPx,
       }),
       ...collabExtensions,
     ],
@@ -265,8 +274,6 @@ export function RichEditor({ content = "", onChange, placeholder = "Comece a esc
       },
     },
   }, [isCollaborative, documentId]);
-  const [marginTop, setMarginTop] = useState(38);
-  const [marginBottom, setMarginBottom] = useState(38);
 
   // Listen for margin changes from LayoutTab
   useEffect(() => {
@@ -302,10 +309,8 @@ export function RichEditor({ content = "", onChange, placeholder = "Comece a esc
     tiptapEl.style.setProperty('--page-reserved-top', `${reservedTop}px`);
     tiptapEl.style.setProperty('--page-reserved-bottom', `${reservedBottom}px`);
 
-    tiptapEl.style.setProperty('padding-left', `${marginLeft}px`, 'important');
-    tiptapEl.style.setProperty('padding-right', `${marginRight}px`, 'important');
-    tiptapEl.style.setProperty('padding-top', `${marginTop}px`, 'important');
-    tiptapEl.style.setProperty('padding-bottom', `${marginBottom}px`, 'important');
+    // Padding is now handled by index.css using the CSS variables above
+    // to ensure consistency between visual sheets and the editor surface.
 
     if (examPageRef.current) {
       examPageRef.current.style.setProperty('--page-pad-left', `${marginLeft}px`);

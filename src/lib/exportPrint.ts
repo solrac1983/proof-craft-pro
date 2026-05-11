@@ -199,6 +199,8 @@ function cloneAndBake(): { html: string; dataColumns: string; dataTemplate: stri
 
   // The clone IS the .exam-page element. It already contains .tiptap/.ProseMirror inside.
   // Just append the clone directly — do NOT create a redundant wrapper.
+  const sanitizedHtml = sanitizeHtml(clone.innerHTML);
+  clone.innerHTML = sanitizedHtml;
   wrapClone.appendChild(clone);
 
   return { html: wrapClone.outerHTML, dataColumns, dataTemplate };

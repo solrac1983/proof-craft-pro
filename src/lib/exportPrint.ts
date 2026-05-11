@@ -172,7 +172,9 @@ function cloneAndBake(): { html: string; dataColumns: string; dataTemplate: stri
     const clone = editorEl.cloneNode(true) as HTMLElement;
     bakeStyles(editorEl as HTMLElement, clone);
     cleanClone(clone);
-    return { html: clone.innerHTML, dataColumns: "1", dataTemplate: "" };
+    const sanitizedHtml = sanitizeHtml(clone.innerHTML);
+    return { html: sanitizedHtml, dataColumns: "1", dataTemplate: "" };
+
   }
 
   const clone = examElement.cloneNode(true) as HTMLElement;

@@ -274,8 +274,6 @@ export function RichEditor({ content = "", onChange, placeholder = "Comece a esc
       },
     },
   }, [isCollaborative, documentId]);
-  const [marginTop, setMarginTop] = useState(38);
-  const [marginBottom, setMarginBottom] = useState(38);
 
   // Listen for margin changes from LayoutTab
   useEffect(() => {

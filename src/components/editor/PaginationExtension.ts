@@ -163,7 +163,7 @@ export const Pagination = Extension.create<PaginationOptions>({
       // The content area height is the total page height minus vertical margins and reserved areas.
       const contentHeightPx = Math.max(
         80,
-        pageHeightPx - padTop - padBottom - reservedTop - reservedBottom,
+        pageHeightPx - reservedTop - reservedBottom,
       )
 
       const widgets: Decoration[] = []

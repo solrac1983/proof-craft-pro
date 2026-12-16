@@ -130,7 +130,7 @@ export function useSimulados() {
     if (simIds.length > 0) {
       const { data: subs } = await supabase
         .from("simulado_subjects")
-        .select("id, simulado_id, subject_name, question_count, type, teacher_id, sort_order, status, revision_notes, created_at, updated_at, teachers(id, name)")
+        .select("id, simulado_id, subject_name, question_count, type, teacher_id, sort_order, status, answer_key, revision_notes, created_at, updated_at, teachers(id, name)")
         .in("simulado_id", simIds)
         .order("sort_order", { ascending: true });
       subjectsData = subs || [];

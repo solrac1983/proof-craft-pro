@@ -1,8 +1,9 @@
+import PhotoReview from "./PhotoReview";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeFunction } from "@/lib/invokeFunction";
 import { useAuth } from "@/hooks/useAuth";
-import { Simulado, SimuladoSubject } from "@/hooks/useSimulados";
+import { Simulado } from "@/hooks/useSimulados";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ import {
   Users, Weight, ChartBar, Info, Star, Search, PieChart, TrendingUp,
   ArrowRight, Plus, Download
 } from "lucide-react";
+import { buildRules, grade, matchStudent, readAnswers, resultRow, type Rules } from "./grading";
 import BatchCorrectionDialog from "./BatchCorrectionDialog";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
@@ -32,6 +34,7 @@ interface Student {
 }
 
 interface SimuladoResult {
+  grading_rules?: Rules;
   id: string;
   simulado_id: string;
   student_id: string;
@@ -44,36 +47,6 @@ interface SimuladoResult {
   student_roll?: string;
 }
 
-function parseAnswerKey(subjects: SimuladoSubject[]): Record<number, string> {
-  const key: Record<number, string> = {};
-  let currentQ = 1;
-  for (const s of subjects) {
-    if (s.type === "discursiva") continue;
-    if (!s.answer_key?.trim()) {
-      currentQ += s.question_count;
-      continue;
-    }
-    const raw = s.answer_key.trim();
-    const pairs = raw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
-    let offset = 0;
-    for (const pair of pairs) {
-      const matchNum = pair.match(/^(\d+)\s*[-).:\s]+\s*([A-Ea-e])/);
-      if (matchNum) {
-        const qNum = parseInt(matchNum[1]);
-        key[qNum] = matchNum[2].toUpperCase();
-      } else {
-        const matchLetter = pair.match(/^([A-Ea-e])$/);
-        if (matchLetter) {
-          key[currentQ + offset] = matchLetter[1].toUpperCase();
-          offset++;
-        }
-      }
-    }
-    currentQ += s.question_count;
-  }
-  return key;
-}
-
 interface Props {
   simulados: Simulado[];
 }
@@ -81,37 +54,49 @@ interface Props {
 export default function CorrectionsTab({ simulados }: Props) {
   const { profile } = useAuth();
   const [selectedSimId, setSelectedSimId] = useState<string>("");
-  const [students, setStudents] = useState<Student[]>([]);
+  const [allStudents, setStudents] = useState<Student[]>([]);
   const [results, setResults] = useState<SimuladoResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const [history, setHistory] = useState<{ name: string; entries: {
+    id: number; changed_at: string; previous_result: SimuladoResult | null; current_result: SimuladoResult | null;
+  }[] } | null>(null);
+  const showHistory = async (result: SimuladoResult) => {
+    const { data, error } = await (supabase as any).from("simulado_result_history")
+      .select("id,changed_at,previous_result,current_result").eq("result_id", result.id)
+      .order("id", { ascending: false });
+    if (error) {
+      toast({ title: "Erro ao consultar histórico", description: error.message, variant: "destructive" });
+      return;
+    }
+    setHistory({ name: result.student_name, entries: data ?? [] });
+  };
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [batchDialogOpen, setBatchDialogOpen] = useState(false);
   const [selectedStudentId, setSelectedStudentId] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [verified, setVerified] = useState(false);
+  const needsReview = !!photo && !verified;
   const [manualAnswers, setManualAnswers] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [aiProcessing, setAiProcessing] = useState(false);
   const [aiProgress, setAiProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [aiCorrectionPreview, setAiCorrectionPreview] = useState<{ correct: number; wrong: number; blank: number; score: number } | null>(null);
+  const [questionWeights, setQuestionWeights] = useState<Record<number, number>>({});
   const [useWeights, setUseWeights] = useState(false);
   const [subjectWeights, setSubjectWeights] = useState<Record<string, number>>({});
 
   const selectedSim = simulados.find(s => s.id === selectedSimId);
-  const answerKey = selectedSim ? parseAnswerKey(selectedSim.subjects) : {};
-  const totalQ = selectedSim
-    ? selectedSim.subjects.filter(s => s.type !== "discursiva").reduce((sum, s) => sum + s.question_count, 0)
-    : 0;
-
-  // Initialize weights when simulado changes
-  useEffect(() => {
-    if (selectedSim) {
-      const weights: Record<string, number> = {};
-      selectedSim.subjects.filter(s => s.type !== "discursiva").forEach(s => {
-        weights[s.subject_name] = subjectWeights[s.subject_name] ?? 1;
-      });
-      setSubjectWeights(weights);
-    }
-  }, [selectedSimId]);
+  const students = useMemo(() => allStudents.filter(student =>
+    !selectedSim?.class_groups.length || selectedSim.class_groups.includes(student.class_group)
+  ), [allStudents, selectedSim]);
+  const rules = useMemo(() => buildRules(selectedSim?.subjects ?? [],
+    useWeights ? subjectWeights : {}, useWeights ? questionWeights : {}),
+    [selectedSim, useWeights, subjectWeights, questionWeights]);
+  const answerKey = rules.key;
+  const totalQ = rules.weights.length;
+  const preview = grade(manualAnswers, rules);
+  const aiCorrectionPreview = Object.keys(manualAnswers).length && !preview.error ? preview : null;
+  const request = useRef(0);
 
   const fetchStudents = useCallback(async () => {
     if (!profile?.company_id) return;
@@ -126,12 +111,19 @@ export default function CorrectionsTab({ simulados }: Props) {
   const fetchResults = useCallback(async () => {
     if (!selectedSimId) return;
     setLoading(true);
-    const { data } = await (supabase as any)
+    const ticket = ++request.current;
+    const { data, error } = await (supabase as any)
       .from("simulado_results")
       .select("*")
       .eq("simulado_id", selectedSimId)
       .order("score", { ascending: false });
 
+    if (ticket !== request.current) return;
+    if (error) {
+      setLoading(false);
+      toast({ title: "Erro ao carregar resultados", description: error.message, variant: "destructive" });
+      return;
+    }
     const enriched: SimuladoResult[] = (data || []).map((r: any) => {
       const student = students.find(s => s.id === r.student_id);
       return {
@@ -142,105 +134,47 @@ export default function CorrectionsTab({ simulados }: Props) {
       };
     });
     setResults(enriched);
+    const last = [...(data || [])].filter(r => r.grading_rules)
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0]?.grading_rules as Rules | undefined;
+    if (last && last.weights.some(w => w !== 1)) {
+      setUseWeights(true);
+      setSubjectWeights(last.bySubject ?? {});
+      setQuestionWeights(last.byQuestion ?? {});
+    }
     setLoading(false);
   }, [selectedSimId, students]);
 
   useEffect(() => { fetchStudents(); }, [fetchStudents]);
-  useEffect(() => { if (selectedSimId && students.length > 0) fetchResults(); }, [selectedSimId, students, fetchResults]);
+  useEffect(() => { if (selectedSimId) fetchResults(); }, [selectedSimId, students, fetchResults]);
 
   const openAddResult = () => {
     setSelectedStudentId("");
+    setPhoto(null);
+    setVerified(false);
     setManualAnswers({});
-    setAiCorrectionPreview(null);
+
     setAddDialogOpen(true);
   };
 
   const gradeAndSave = async () => {
+    if (needsReview || aiProcessing || saving) return;
     if (!selectedStudentId || !selectedSimId) {
       toast({ title: "Selecione um aluno.", variant: "destructive" });
       return;
     }
 
-    let correct = 0;
-    let wrong = 0;
-    let weightedCorrect = 0;
-    let weightedTotal = 0;
-
-    if (selectedSim && useWeights) {
-      let qNum = 1;
-      for (const s of selectedSim.subjects) {
-        if (s.type === "discursiva") continue;
-        const w = subjectWeights[s.subject_name] ?? 1;
-        for (let i = 0; i < s.question_count; i++) {
-          const studentAnswer = manualAnswers[String(qNum)]?.toUpperCase();
-          const correctAnswer = answerKey[qNum];
-          if (studentAnswer) {
-            if (correctAnswer && studentAnswer === correctAnswer) {
-              correct++;
-              weightedCorrect += w;
-            } else {
-              wrong++;
-            }
-          }
-          weightedTotal += w;
-          qNum++;
-        }
-      }
-    } else {
-      for (let q = 1; q <= totalQ; q++) {
-        const studentAnswer = manualAnswers[String(q)]?.toUpperCase();
-        const correctAnswer = answerKey[q];
-        if (!studentAnswer) continue;
-        if (correctAnswer && studentAnswer === correctAnswer) {
-          correct++;
-        } else {
-          wrong++;
-        }
-      }
+    if (preview.error || !students.some(s => s.id === selectedStudentId)) {
+      toast({ title: preview.error || "Selecione um aluno da turma.", variant: "destructive" });
+      return;
     }
-
-    const score = useWeights && weightedTotal > 0
-      ? Math.round((weightedCorrect / weightedTotal) * 1000) / 10
-      : totalQ > 0 ? Math.round((correct / totalQ) * 1000) / 10 : 0;
-
+    const score = preview.score;
     setSaving(true);
-    const { data: resultData, error } = await (supabase as any)
-      .from("simulado_results")
-      .upsert({
-        simulado_id: selectedSimId,
-        student_id: selectedStudentId,
-        answers: manualAnswers,
-        score,
-        correct_count: correct,
-        wrong_count: wrong,
-        total_questions: totalQ,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "simulado_id,student_id" })
-      .select("id")
-      .single();
-
+    const { error } = await (supabase as any).from("simulado_results")
+      .upsert(resultRow(selectedSimId, selectedStudentId, manualAnswers, rules),
+        { onConflict: "simulado_id,student_id" });
     if (error) {
-      toast({ title: "Erro ao salvar resultado.", description: error.message, variant: "destructive" });
+      toast({ title: "Erro ao salvar resultado e boletim.", description: error.message, variant: "destructive" });
     } else {
-      // Sync with grades table
-      const student = students.find(s => s.id === selectedStudentId);
-      if (profile?.company_id && resultData?.id) {
-        await (supabase as any).from("grades").upsert({
-          student_id: selectedStudentId,
-          company_id: profile.company_id,
-          subject_id: null,
-          class_group: student?.class_group || "",
-          grade_type: "simulado",
-          bimester: "1",
-          score: score / 10,
-          max_score: 10,
-          evaluation_name: selectedSim?.title || "Simulado",
-          simulado_result_id: resultData.id,
-          recorded_by: profile.id,
-        }, { onConflict: "simulado_result_id" }).then(({ error: gradeErr }: any) => {
-          if (gradeErr) console.error("Erro ao sincronizar nota do simulado:", gradeErr);
-        });
-      }
       toast({ title: `Resultado salvo! Nota: ${score}%` });
       setAddDialogOpen(false);
       fetchResults();
@@ -249,7 +183,12 @@ export default function CorrectionsTab({ simulados }: Props) {
   };
 
   const deleteResult = async (id: string) => {
-    await (supabase as any).from("simulado_results").delete().eq("id", id);
+    if (!window.confirm("Excluir o resultado e a nota correspondente do boletim?")) return;
+    const { error } = await (supabase as any).from("simulado_results").delete().eq("id", id).select("id").single();
+    if (error) {
+      toast({ title: "Não foi possível excluir o resultado.", description: error.message, variant: "destructive" });
+      return;
+    }
     toast({ title: "Resultado removido." });
     fetchResults();
   };
@@ -293,6 +232,10 @@ export default function CorrectionsTab({ simulados }: Props) {
       return;
     }
 
+    setManualAnswers({});
+    setPhoto(file);
+    setVerified(false);
+    setSelectedStudentId("");
     setAiProcessing(true);
     setAiProgress(20);
 
@@ -323,48 +266,20 @@ export default function CorrectionsTab({ simulados }: Props) {
         throw new Error(error.message);
       }
 
-      if (data?.answers) {
-        const answers: Record<string, string> = {};
-        const rawAnswers = data.answers || {};
-        for (const [k, v] of Object.entries(rawAnswers)) {
-          const val = String(v).toUpperCase();
-          if (val !== "X") {
-            answers[k] = val;
-          }
-        }
-        setManualAnswers(answers);
-        
-        // Auto-select student by roll_number
-        if (data.roll_number && !selectedStudentId) {
-          const rollNum = String(data.roll_number).replace(/_+$/, "");
-          const matched = students.find(s => s.roll_number === rollNum);
-          if (matched) {
-            setSelectedStudentId(matched.id);
-            toast({ title: `Aluno identificado: ${matched.name} (Nº ${matched.roll_number})` });
-          }
-        }
-        
-        // Auto-grade preview
-        let correct = 0, wrong = 0, blank = 0;
-        for (let q = 1; q <= totalQ; q++) {
-          const studentAns = answers[String(q)];
-          const correctAns = answerKey[q];
-          if (!studentAns) { blank++; continue; }
-          if (correctAns && studentAns === correctAns) correct++;
-          else wrong++;
-        }
-        const previewScore = totalQ > 0 ? Math.round((correct / totalQ) * 1000) / 10 : 0;
-        setAiCorrectionPreview({ correct, wrong, blank, score: previewScore });
-
-        const filledCount = Object.keys(answers).length;
-        toast({ 
-          title: `✅ IA leu ${filledCount} de ${totalQ} respostas!`,
-          description: `Pré-correção: ${correct} acertos, ${wrong} erros. Revise antes de salvar.`,
-        });
-      }
+      if (!data?.answers) throw new Error("Leitura sem respostas.");
+      const answers = readAnswers(data.answers, totalQ);
+      setManualAnswers(answers);
+      const matched = matchStudent(students, data.roll_number);
+      setSelectedStudentId(matched?.id ?? "");
+      toast({
+        title: matched ? "Confira o aluno identificado: " + matched.name : "Selecione o aluno e confira a turma.",
+        description: grade(answers, rules).error || "Confira as respostas antes de salvar.",
+      });
 
       setAiProgress(100);
     } catch (err: any) {
+      setManualAnswers(readAnswers({}, totalQ));
+      setVerified(false);
       console.error("AI read error:", err);
       toast({ 
         title: "Erro na leitura por IA", 
@@ -414,7 +329,8 @@ export default function CorrectionsTab({ simulados }: Props) {
         
         for (let i = 0; i < s.question_count; i++) {
           const studentAns = res.answers[String(qNum)]?.toUpperCase();
-          const correctAns = answerKey[qNum];
+          if (res.grading_rules?.weights[qNum - 1] === 0) { qNum++; continue; }
+          const correctAns = res.grading_rules?.key[qNum] ?? answerKey[qNum];
           if (studentAns && correctAns && studentAns === correctAns) {
             stats[s.subject_name].correct++;
           }
@@ -436,7 +352,14 @@ export default function CorrectionsTab({ simulados }: Props) {
       <div className="flex items-center gap-4 flex-wrap">
         <div className="space-y-1 min-w-[300px]">
           <Label className="text-xs text-muted-foreground">Selecione o simulado</Label>
-          <Select value={selectedSimId} onValueChange={setSelectedSimId}>
+          <Select value={selectedSimId} onValueChange={id => {
+            request.current++;
+            setSelectedSimId(id);
+            setResults([]);
+            setUseWeights(false);
+            setSubjectWeights({});
+            setQuestionWeights({});
+          }}>
             <SelectTrigger><SelectValue placeholder="Escolha um simulado" /></SelectTrigger>
             <SelectContent>
               {simulados.map(s => (
@@ -447,10 +370,10 @@ export default function CorrectionsTab({ simulados }: Props) {
         </div>
         {selectedSimId && (
           <div className="flex gap-2 mt-5">
-            <Button onClick={openAddResult} className="gap-2 shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all">
+            <Button disabled={loading || !!rules.error} onClick={openAddResult} className="gap-2 shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all">
               <UserPlus className="h-4 w-4" /> Lançar Resultado
             </Button>
-            <Button onClick={() => setBatchDialogOpen(true)} variant="outline" className="gap-2 hover:bg-muted/60 transition-colors">
+            <Button disabled={loading || !!rules.error} onClick={() => setBatchDialogOpen(true)} variant="outline" className="gap-2 hover:bg-muted/60 transition-colors">
               <Users className="h-4 w-4" /> Correção em Lote
             </Button>
             {results.length > 0 && (
@@ -485,14 +408,35 @@ export default function CorrectionsTab({ simulados }: Props) {
                     min={0}
                     max={10}
                     step={0.5}
-                    value={subjectWeights[s.subject_name] ?? 1}
-                    onChange={(e) => setSubjectWeights(prev => ({ ...prev, [s.subject_name]: parseFloat(e.target.value) || 0 }))}
+                    value={subjectWeights[s.id] ?? 1}
+                    onChange={(e) => setSubjectWeights(prev => ({ ...prev, [s.id]: parseFloat(e.target.value) || 0 }))}
                     className="h-7 w-14 text-xs text-center font-bold bg-background"
                   />
                 </div>
               ))}
             </div>
           )}
+          {useWeights && (
+            <details className="mt-3 text-sm">
+              <summary className="cursor-pointer">Pesos por questão e anulações</summary>
+              <p className="my-2">Deixe vazio para usar o peso da disciplina. Zero exclui a questão do cálculo. Alterações valem para os próximos lançamentos.</p>
+              <div className="flex flex-wrap gap-2 max-h-48 overflow-auto">
+                {questionSubjects.map(({ num, subject }) => (
+                  <label key={num} title={subject}>Q{num}
+                    <Input type="number" min={0} max={10} step={0.5} className="w-20" placeholder="Padrão"
+                      value={questionWeights[num] ?? ""}
+                      onChange={e => {
+                        const next = { ...questionWeights };
+                        if (e.target.value === "") delete next[num];
+                        else next[num] = Number(e.target.value);
+                        setQuestionWeights(next);
+                      }} />
+                  </label>
+                ))}
+              </div>
+            </details>
+          )}
+          {rules.error && <p role="alert" className="text-destructive">{rules.error}</p>}
         </Card>
       )}
 
@@ -673,6 +617,7 @@ export default function CorrectionsTab({ simulados }: Props) {
                               </div>
                             </td>
                             <td className="px-4 py-3.5 text-right">
+                              <Button variant="ghost" size="sm" onClick={() => showHistory(r)}>Histórico</Button>
                               <TooltipProvider>
                                 <Tooltip>
                                   <TooltipTrigger asChild>
@@ -706,7 +651,7 @@ export default function CorrectionsTab({ simulados }: Props) {
               <p className="text-xs text-muted-foreground max-w-[280px] mt-1 mx-auto">
                 Lance as notas dos alunos manualmente ou através de nossa correção inteligente por foto.
               </p>
-              <Button variant="outline" size="sm" className="mt-5 gap-2" onClick={openAddResult}>
+              <Button variant="outline" size="sm" className="mt-5 gap-2" disabled={loading || !!rules.error} onClick={openAddResult}>
                 <Plus className="h-4 w-4" /> Começar Lançamento
               </Button>
             </Card>
@@ -722,7 +667,22 @@ export default function CorrectionsTab({ simulados }: Props) {
       )}
 
       {/* Manual entry dialog */}
-      <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
+      <Dialog open={!!history} onOpenChange={open => { if (!open) setHistory(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Histórico de notas · {history?.name}</DialogTitle></DialogHeader>
+          <div className="max-h-80 overflow-auto divide-y">
+            {history?.entries.length === 0 && <p>Sem alterações registradas.</p>}
+            {history?.entries.map(entry => (
+              <div key={entry.id} className="py-2 flex justify-between">
+                <time>{new Date(entry.changed_at).toLocaleString("pt-BR")}</time>
+                <strong>{entry.previous_result ? entry.previous_result.score + "%" : "Inicial"} → {entry.current_result ? entry.current_result.score + "%" : "Excluído"}</strong>
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={addDialogOpen} onOpenChange={open => { if (!aiProcessing && !saving) setAddDialogOpen(open); }}>
         <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -732,7 +692,7 @@ export default function CorrectionsTab({ simulados }: Props) {
           <div className="space-y-6 pt-2">
             <div className="space-y-2">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Selecionar Aluno</Label>
-              <Select value={selectedStudentId} onValueChange={setSelectedStudentId}>
+              <Select value={selectedStudentId} onValueChange={id => { setSelectedStudentId(id); setVerified(false); }}>
                 <SelectTrigger className="bg-card"><SelectValue placeholder="Escolha um aluno da lista" /></SelectTrigger>
                 <SelectContent>
                   {students.map(s => (
@@ -752,8 +712,8 @@ export default function CorrectionsTab({ simulados }: Props) {
                     <Camera className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="font-bold text-sm text-primary">Correção Instantânea por IA</p>
-                    <p className="text-xs text-muted-foreground">Envie uma foto da folha de respostas e deixe o SmartTest fazer o trabalho pesado.</p>
+                    <p className="font-bold text-sm text-primary">Leitura assistida por IA</p>
+                    <p className="text-xs text-muted-foreground">Envie uma foto do cartão. Compare as respostas sugeridas com a imagem antes de salvar.</p>
                   </div>
                 </div>
 
@@ -805,7 +765,12 @@ export default function CorrectionsTab({ simulados }: Props) {
               </CardContent>
             </Card>
 
-            {/* AI Correction Preview Summary */}
+            {photo && !aiProcessing && (
+              <PhotoReview file={photo} checked={verified} onChange={setVerified}
+                disabled={!selectedStudentId || !!preview.error || saving} />
+            )}
+            {preview.error && <p role="alert" className="text-destructive">{preview.error}</p>}
+            {preview.annulled > 0 && <p>Questões anuladas: {preview.annulled}</p>}
             <AnimatePresence>
               {aiCorrectionPreview && Object.keys(answerKey).length > 0 && (
                 <motion.div
@@ -817,7 +782,7 @@ export default function CorrectionsTab({ simulados }: Props) {
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between mb-4">
                         <p className="font-bold text-sm flex items-center gap-2 text-emerald-700">
-                          <CheckCircle2 className="h-4 w-4" /> Leitura da IA Concluída
+                          <CheckCircle2 className="h-4 w-4" /> Prévia da correção
                         </p>
                         <Badge className="bg-emerald-500 text-white font-bold">{aiCorrectionPreview.score}%</Badge>
                       </div>
@@ -836,7 +801,7 @@ export default function CorrectionsTab({ simulados }: Props) {
                         </div>
                       </div>
                       <p className="text-[10px] text-muted-foreground mt-3 font-medium text-center italic">
-                        As respostas foram preenchidas automaticamente abaixo. Verifique antes de salvar.
+                        Confira as respostas e o aluno antes de salvar.
                       </p>
                     </CardContent>
                   </Card>
@@ -864,6 +829,7 @@ export default function CorrectionsTab({ simulados }: Props) {
               
               <div className="grid grid-cols-5 sm:grid-cols-10 gap-x-2 gap-y-3">
                 {questionSubjects.map(({ num, subject }) => {
+                  if (!rules.weights[num - 1]) return <span key={num} className="text-xs">Q{num} anulada</span>;
                   const studentAns = manualAnswers[String(num)]?.toUpperCase();
                   const correctAns = answerKey[num];
                   const isCorrect = studentAns && correctAns && studentAns === correctAns;
@@ -885,7 +851,7 @@ export default function CorrectionsTab({ simulados }: Props) {
                               )}
                               maxLength={1}
                               value={manualAnswers[String(num)] || ""}
-                              onChange={(e) => setManualAnswers(prev => ({ ...prev, [String(num)]: e.target.value.toUpperCase() }))}
+                              onChange={(e) => { setVerified(false); setManualAnswers(prev => ({ ...prev, [String(num)]: e.target.value.toUpperCase() })); }}
                               placeholder="—"
                             />
                           </TooltipTrigger>
@@ -904,8 +870,8 @@ export default function CorrectionsTab({ simulados }: Props) {
             </div>
           </div>
           <DialogFooter className="bg-muted/30 p-4 -m-6 mt-6 rounded-b-lg border-t border-border/60">
-            <Button variant="ghost" onClick={() => setAddDialogOpen(false)} className="font-bold">Cancelar</Button>
-            <Button onClick={gradeAndSave} disabled={saving || aiProcessing} className="gap-2 font-bold px-6 shadow-md">
+            <Button variant="ghost" disabled={aiProcessing || saving} onClick={() => setAddDialogOpen(false)} className="font-bold">Cancelar</Button>
+            <Button onClick={gradeAndSave} disabled={needsReview || saving || aiProcessing || !!preview.error || !selectedStudentId} className="gap-2 font-bold px-6 shadow-md">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} 
               Confirmar e Salvar
             </Button>
@@ -918,9 +884,8 @@ export default function CorrectionsTab({ simulados }: Props) {
         open={batchDialogOpen}
         onOpenChange={setBatchDialogOpen}
         simuladoId={selectedSimId}
-        simuladoTitle={selectedSim?.title}
         totalQuestions={totalQ}
-        answerKey={answerKey}
+        rules={rules}
         students={students}
         onSaved={fetchResults}
       />

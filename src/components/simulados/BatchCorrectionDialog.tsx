@@ -1,7 +1,8 @@
+import PhotoReview from "./PhotoReview";
 import { useState, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeFunction } from "@/lib/invokeFunction";
-import { useAuth } from "@/hooks/useAuth";
+import { grade, matchStudent, readAnswers, resultRow, type Rules } from "./grading";
 import { SimuladoSubject } from "@/hooks/useSimulados";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -24,13 +25,11 @@ interface Student {
 interface BatchItem {
   id: string;
   fileName: string;
+  file: File;
+  verified: boolean;
   status: "pending" | "processing" | "done" | "error";
   answers: Record<string, string>;
   studentId: string;
-  correct: number;
-  wrong: number;
-  blank: number;
-  score: number;
   errorMsg?: string;
 }
 
@@ -38,9 +37,8 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   simuladoId: string;
-  simuladoTitle?: string;
   totalQuestions: number;
-  answerKey: Record<number, string>;
+  rules: Rules;
   students: Student[];
   onSaved: () => void;
 }
@@ -58,34 +56,15 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
-function gradeAnswers(
-  answers: Record<string, string>,
-  answerKey: Record<number, string>,
-  totalQ: number
-) {
-  let correct = 0, wrong = 0, blank = 0;
-  for (let q = 1; q <= totalQ; q++) {
-    const studentAns = answers[String(q)];
-    const correctAns = answerKey[q];
-    if (!studentAns) { blank++; continue; }
-    if (correctAns && studentAns === correctAns) correct++;
-    else wrong++;
-  }
-  const score = totalQ > 0 ? Math.round((correct / totalQ) * 1000) / 10 : 0;
-  return { correct, wrong, blank, score };
-}
-
 export default function BatchCorrectionDialog({
   open,
   onOpenChange,
   simuladoId,
-  simuladoTitle,
   totalQuestions,
-  answerKey,
+  rules,
   students,
   onSaved,
 }: Props) {
-  const { profile } = useAuth();
   const [items, setItems] = useState<BatchItem[]>([]);
   const [processing, setProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -153,13 +132,11 @@ export default function BatchCorrectionDialog({
     const newItems: BatchItem[] = validFiles.map((f) => ({
       id: crypto.randomUUID(),
       fileName: f.name,
+      file: f,
+      verified: false,
       status: "pending" as const,
       answers: {},
       studentId: "",
-      correct: 0,
-      wrong: 0,
-      blank: totalQuestions,
-      score: 0,
     }));
 
     setItems(newItems);
@@ -182,25 +159,11 @@ export default function BatchCorrectionDialog({
           silent: true,
         });
         if (error) throw new Error(error.message);
-        if (data?.answers) {
-          const answers: Record<string, string> = {};
-          const rawAnswers = data.answers || {};
-          for (const [k, v] of Object.entries(rawAnswers)) {
-            const val = String(v).toUpperCase();
-            if (val !== "X") answers[k] = val;
-          }
-          const grade = gradeAnswers(answers, answerKey, totalQuestions);
-          
-          // Auto-match student by roll_number
-          let matchedStudentId = "";
-          if (data.roll_number) {
-            const rollNum = String(data.roll_number).replace(/_+$/, "");
-            const matched = students.find(s => s.roll_number === rollNum);
-            if (matched) matchedStudentId = matched.id;
-          }
-          
-          setItems(prev => prev.map(it => it.id === itemId ? { ...it, status: "done", answers, studentId: matchedStudentId || it.studentId, ...grade } : it));
-        }
+        if (!data?.answers) throw new Error("Leitura sem respostas.");
+        const answers = readAnswers(data.answers, totalQuestions);
+        const studentId = matchStudent(students, data.roll_number)?.id ?? "";
+        setItems(prev => prev.map(it => it.id === itemId
+          ? { ...it, status: "done", answers, studentId } : it));
       } catch (err: any) {
         setItems(prev => prev.map(it => it.id === itemId ? { ...it, status: "error", errorMsg: err.message || "Erro desconhecido" } : it));
       }
@@ -215,18 +178,18 @@ export default function BatchCorrectionDialog({
   };
 
   const updateStudentId = (itemId: string, studentId: string) => {
-    setItems(prev => prev.map(it => it.id === itemId ? { ...it, studentId } : it));
+    setItems(prev => prev.map(it => it.id === itemId ? { ...it, studentId, verified: false } : it));
   };
 
   const removeItem = (itemId: string) => {
     setItems(prev => prev.filter(it => it.id !== itemId));
   };
 
-  const readyItems = items.filter(it => it.status === "done" && it.studentId);
+  const readyItems = items.filter(it => it.status === "done" && it.verified && students.some(s => s.id === it.studentId) && !grade(it.answers, rules).error);
   const assignedStudentIds = new Set(items.map(it => it.studentId).filter(Boolean));
 
   const saveAll = async () => {
-    if (readyItems.length === 0) {
+    if (readyItems.length === 0 || readyItems.length !== items.length) {
       toast({ title: "Atribua alunos às folhas antes de salvar.", variant: "destructive" });
       return;
     }
@@ -241,16 +204,7 @@ export default function BatchCorrectionDialog({
 
     setSaving(true);
 
-    const rows = readyItems.map(it => ({
-      simulado_id: simuladoId,
-      student_id: it.studentId,
-      answers: it.answers,
-      score: it.score,
-      correct_count: it.correct,
-      wrong_count: it.wrong,
-      total_questions: totalQuestions,
-      updated_at: new Date().toISOString(),
-    }));
+    const rows = readyItems.map(it => resultRow(simuladoId, it.studentId, it.answers, rules));
 
     const { error } = await (supabase as any)
       .from("simulado_results")
@@ -259,37 +213,6 @@ export default function BatchCorrectionDialog({
     if (error) {
       toast({ title: "Erro ao salvar resultados.", description: error.message, variant: "destructive" });
     } else {
-      // Sync with grades table
-      if (profile?.company_id) {
-        const { data: savedResults } = await (supabase as any)
-          .from("simulado_results")
-          .select("id, student_id, score")
-          .eq("simulado_id", simuladoId)
-          .in("student_id", readyItems.map(it => it.studentId));
-
-        if (savedResults && savedResults.length > 0) {
-          const gradeRows = savedResults.map((r: any) => {
-            const student = students.find(s => s.id === r.student_id);
-            return {
-              student_id: r.student_id,
-              company_id: profile.company_id,
-              subject_id: null,
-              class_group: student?.class_group || "",
-              grade_type: "simulado",
-              bimester: "1",
-              score: r.score / 10,
-              max_score: 10,
-              evaluation_name: simuladoTitle || "Simulado",
-              simulado_result_id: r.id,
-              recorded_by: profile.id,
-            };
-          });
-          const { error: gradeErr } = await (supabase as any)
-            .from("grades")
-            .upsert(gradeRows, { onConflict: "simulado_result_id" });
-          if (gradeErr) console.error("Erro ao sincronizar notas:", gradeErr);
-        }
-      }
       toast({ title: `✅ ${readyItems.length} resultados salvos com sucesso!` });
       onSaved();
       onOpenChange(false);
@@ -302,7 +225,7 @@ export default function BatchCorrectionDialog({
   const errorCount = items.filter(it => it.status === "error").length;
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!processing) { onOpenChange(v); if (!v) reset(); } }}>
+    <Dialog open={open} onOpenChange={(v) => { if (!processing && !saving) { onOpenChange(v); if (!v) reset(); } }}>
       <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -366,7 +289,7 @@ export default function BatchCorrectionDialog({
                   </Badge>
                 )}
                 <span className="text-muted-foreground ml-auto">
-                  {readyItems.length} de {doneCount} prontas para salvar
+                  {readyItems.length} de {items.length} prontas. Revise ou remova as pendências antes de salvar.
                 </span>
               </div>
             )}
@@ -397,22 +320,10 @@ export default function BatchCorrectionDialog({
 
                           {item.status === "done" && (
                             <>
-                              {/* Grade summary */}
-                              <div className="flex items-center gap-3 text-xs">
-                                <span className={`font-bold text-base ${item.score >= 70 ? "text-green-600" : item.score >= 50 ? "text-amber-600" : "text-red-600"}`}>
-                                  {item.score}%
-                                </span>
-                                <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 text-[10px]">
-                                  ✓ {item.correct}
-                                </Badge>
-                                <Badge className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[10px]">
-                                  ✗ {item.wrong}
-                                </Badge>
-                                {item.blank > 0 && (
-                                  <span className="text-muted-foreground">⬜ {item.blank}</span>
-                                )}
-                              </div>
-
+                              <BatchPreview answers={item.answers} rules={rules} onEdit={(q, value) =>
+                                setItems(prev => prev.map(it => it.id === item.id
+                                  ? { ...it, verified: false, answers: { ...it.answers, [q]: value } } : it))
+                              } />
                               {/* Student select */}
                               <Select value={item.studentId} onValueChange={(v) => updateStudentId(item.id, v)}>
                                 <SelectTrigger className="h-8 text-xs">
@@ -430,6 +341,10 @@ export default function BatchCorrectionDialog({
                                   ))}
                                 </SelectContent>
                               </Select>
+                              <PhotoReview file={item.file} checked={item.verified}
+                                disabled={saving || !item.studentId || !!grade(item.answers, rules).error}
+                                onChange={verified => setItems(prev => prev.map(it =>
+                                  it.id === item.id ? { ...it, verified } : it))} />
                             </>
                           )}
                         </div>
@@ -454,7 +369,7 @@ export default function BatchCorrectionDialog({
             Cancelar
           </Button>
           {items.length > 0 && !processing && (
-            <Button onClick={saveAll} disabled={saving || readyItems.length === 0} className="gap-2">
+            <Button onClick={saveAll} disabled={saving || readyItems.length === 0 || readyItems.length !== items.length} className="gap-2">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
               Salvar {readyItems.length} Resultado{readyItems.length !== 1 ? "s" : ""}
             </Button>
@@ -463,4 +378,29 @@ export default function BatchCorrectionDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+function BatchPreview({ answers, rules, onEdit }: {
+  answers: Record<string, string>;
+  rules: Rules;
+  onEdit: (q: number, value: string) => void;
+}) {
+  const result = grade(answers, rules);
+  return <div className="text-xs">
+    {result.error ? <p role="alert" className="text-destructive">{result.error}</p> :
+      <p><strong>{result.score}%</strong> · {result.correct} acertos · {result.wrong} erros · {result.blank} em branco · {result.annulled} anuladas</p>}
+    <details>
+      <summary className="cursor-pointer">Conferir respostas</summary>
+      <div className="flex flex-wrap gap-2 max-h-40 overflow-auto">
+        {rules.weights.map((w, i) => w > 0 && <label key={i}>Q{i + 1}
+          <select className="block bg-background border rounded" value={answers[i + 1] || ""}
+            onChange={e => onEdit(i + 1, e.target.value)}>
+            <option value="?" disabled>Revisar</option>
+            <option value="">Branco</option>
+            {Array.from("ABCDE", letter => <option key={letter}>{letter}</option>)}
+          </select>
+        </label>)}
+      </div>
+    </details>
+  </div>;
 }

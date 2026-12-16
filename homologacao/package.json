@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node build.mjs",
+    "test": "node server.mjs --test --ui",
+    "check": "node server.mjs --check",
+    "test:ai": "node server.mjs --test-ai",
+    "install:ai": "node install-ai.mjs"
+  },
+  "dependencies": {
+    "tinbase": "0.25.0"
+  }
+}

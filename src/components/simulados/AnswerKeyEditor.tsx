@@ -118,10 +118,11 @@ export default function AnswerKeyEditor({ sim, open, onOpenChange, onSaved }: Pr
         if (s.type === "discursiva") continue;
         const subAns = subjectAnswers[s.id] || [];
         const keyStr = subAns.map(a => `${a.localIndex}-${a.letter}`).join(", ");
-        await (supabase as any)
+        const { error } = await (supabase as any)
           .from("simulado_subjects")
           .update({ answer_key: keyStr, updated_at: new Date().toISOString() })
-          .eq("id", s.id);
+          .eq("id", s.id).select("id").single();
+        if (error) throw error;
       }
 
       toast({ title: `Gabarito salvo com ${Object.keys(answers).length} respostas!` });

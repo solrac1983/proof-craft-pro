@@ -1,3 +1,4 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -12,6 +13,11 @@ serve(async (req) => {
   }
 
   try {
+    const token = req.headers.get("Authorization")?.replace(/^Bearer +/i, "");
+    const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
+    if (!token || !(await client.auth.getUser(token)).data.user) {
+      return new Response(JSON.stringify({ error: "Sessão inválida" }), { status: 401, headers: corsHeaders });
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
@@ -48,7 +54,7 @@ Your task:
 Rules:
 - "roll_number": string of digits, e.g. "12345" or "00312". Omit trailing empty positions.
 - "answers": object where keys are string numbers "1","2","3"... and values are single uppercase letters: ${altLetters}.
-- If NO bubble is filled or it's ambiguous/unclear, use "X" for answers.
+- Use "BLANK" only for a clearly empty row. Use "X" for ambiguous or unreadable marks.
 - If MULTIPLE bubbles are filled for the same question, use "X".
 - Ignore section headers (dark background rows with subject names).
 - Return ONLY the JSON, no markdown, no explanation. Format: {"roll_number":"12345","answers":{"1":"A","2":"B","3":"C",...}}

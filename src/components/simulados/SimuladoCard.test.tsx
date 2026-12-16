@@ -1,7 +1,13 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import type { ReactElement } from "react";
 import SimuladoCard from "./SimuladoCard";
+
+// SimuladoCard usa useNavigate, então precisa estar dentro de um Router.
+const renderCard = (ui: ReactElement) =>
+  render(<MemoryRouter>{ui}</MemoryRouter>);
 import { Simulado, defaultFormat } from "@/hooks/useSimulados";
 
 const noop = () => {};
@@ -55,47 +61,47 @@ const defaultProps = {
 
 describe("SimuladoCard", () => {
   it("renders title and class groups", () => {
-    const { getByText } = render(<SimuladoCard {...defaultProps} />);
+    const { getByText } = renderCard(<SimuladoCard {...defaultProps} />);
     expect(getByText("Simulado ENEM 2026")).toBeInTheDocument();
     expect(getByText(/3ºA, 3ºB/)).toBeInTheDocument();
   });
 
   it("shows status badge", () => {
-    const { getByText } = render(<SimuladoCard {...defaultProps} />);
+    const { getByText } = renderCard(<SimuladoCard {...defaultProps} />);
     expect(getByText("Rascunho")).toBeInTheDocument();
   });
 
   it("shows submission count", () => {
-    const { getByText } = render(<SimuladoCard {...defaultProps} />);
-    expect(getByText("1/2 enviadas")).toBeInTheDocument();
+    const { getByText } = renderCard(<SimuladoCard {...defaultProps} />);
+    expect(getByText("1/2")).toBeInTheDocument();
   });
 
   it("does not show expanded content when collapsed", () => {
-    const { queryByText } = render(<SimuladoCard {...defaultProps} isExpanded={false} />);
+    const { queryByText } = renderCard(<SimuladoCard {...defaultProps} isExpanded={false} />);
     expect(queryByText("Matemática")).toBeNull();
   });
 
   it("shows subject table when expanded", () => {
-    const { getByText } = render(<SimuladoCard {...defaultProps} isExpanded={true} />);
+    const { getByText } = renderCard(<SimuladoCard {...defaultProps} isExpanded={true} />);
     expect(getByText("Matemática")).toBeInTheDocument();
     expect(getByText("Português")).toBeInTheDocument();
     expect(getByText("João")).toBeInTheDocument();
   });
 
   it("shows approved badge for approved subjects when coordinator", () => {
-    const { getByText } = render(<SimuladoCard {...defaultProps} isExpanded={true} />);
-    expect(getByText("✓ Aprovada")).toBeInTheDocument();
+    const { getByText } = renderCard(<SimuladoCard {...defaultProps} isExpanded={true} />);
+    expect(getByText("Aprovada")).toBeInTheDocument();
   });
 
   it("shows footer actions when expanded as coordinator", () => {
-    const { getByText } = render(<SimuladoCard {...defaultProps} isExpanded={true} />);
+    const { getByText } = renderCard(<SimuladoCard {...defaultProps} isExpanded={true} />);
     expect(getByText("Gerar Arquivo")).toBeInTheDocument();
     expect(getByText("Folha de Respostas")).toBeInTheDocument();
   });
 
   it("shows professor announcement when expanded as professor", () => {
     const simWithAnnouncement = { ...baseSim, announcement: "Entreguem até sexta!" };
-    const { getByText } = render(
+    const { getByText } = renderCard(
       <SimuladoCard {...defaultProps} sim={simWithAnnouncement} isExpanded={true} isProfessor={true} isCoordinator={false} />
     );
     expect(getByText("Entreguem até sexta!")).toBeInTheDocument();

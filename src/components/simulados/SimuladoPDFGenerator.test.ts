@@ -103,7 +103,9 @@ describe("SimuladoPDFGenerator", () => {
       expect(generateAnswerKeyPDF(sim)).toBe(true);
       expect(mockWrite.mock.calls[0][0]).toContain("Gabarito");
       expect(mockWrite.mock.calls[0][0]).toContain("Física");
-      expect(mockWrite.mock.calls[0][0]).toContain("1-B, 2-C");
+      // O gabarito agora é uma tabela Questão/Resposta, não texto corrido.
+      expect(mockWrite.mock.calls[0][0]).toMatch(/Questão 1<\/td><td[^>]*>B<\/td>/);
+      expect(mockWrite.mock.calls[0][0]).toMatch(/Questão 2<\/td><td[^>]*>C<\/td>/);
 
       vi.restoreAllMocks();
     });

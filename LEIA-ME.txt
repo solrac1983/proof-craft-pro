@@ -1,0 +1,23 @@
+Atualização do proof-craft-pro — correção dos testes (91/91 verde)
+
+Jeito mais simples (substituir os arquivos):
+1. Extraia este zip dentro da pasta do projeto:
+   C:\Users\Mega 01\Documents\GitHub\proof-craft-pro
+2. Quando o Windows perguntar, escolha "Substituir os arquivos no destino".
+   Isso troca apenas estes 2 arquivos:
+   - src\components\simulados\SimuladoCard.test.tsx
+   - src\components\simulados\SimuladoPDFGenerator.test.ts
+
+Alternativa pelo terminal (PowerShell), na pasta do projeto:
+   git apply correcao-testes.patch
+
+Depois, para conferir e rodar:
+   bun install
+   bun run test
+   bun run dev
+E abra http://localhost:8080 no navegador.
+
+Para enviar ao GitHub depois de conferir:
+   git add src/components/simulados/SimuladoCard.test.tsx src/components/simulados/SimuladoPDFGenerator.test.ts
+   git commit -m "fix(testes): atualiza testes do cartão de simulado e do gabarito em PDF"
+   git push
